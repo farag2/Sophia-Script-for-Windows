@@ -155,12 +155,12 @@ LanguageListAccess -Disable
 # Позволить веб-сайтам предоставлять местную информацию за счет доступа к списку языков (значение по умолчанию)
 # LanguageListAccess -Enable
 
-# Do not let apps show me personalized ads by using my advertising ID
-# Не разрешать приложениям показывать персонализированную рекламу с помощью моего идентификатора рекламы
+# Do not let apps show me personalized ads by using my advertising ID and do not let Microsoft use my diagnostic data for personalized tips, ads, and recommendations
+# Не разрешать приложениям показывать персонализированную рекламу с помощью моего идентификатора рекламы, а корпорации Майкрософт использовать диагностические данные для персонализированных советов, рекламы и рекомендаций
 AdvertisingID -Disable
 
-# Let apps show me personalized ads by using my advertising ID (default value)
-# Разрешить приложениям показывать персонализированную рекламу с помощью моего идентификатора рекламы (значение по умолчанию)
+# Let apps show me personalized ads by using my advertising ID and let Microsoft use my diagnostic data for personalized tips, ads, and recommendations (default value)
+# Разрешить приложениям показывать персонализированную рекламу с помощью моего идентификатора рекламы, а корпорации Майкрософт использовать диагностические данные для персонализированных советов, рекламы и рекомендаций (значение по умолчанию)
 # AdvertisingID -Enable
 
 # Do not suggest ways to get the most out of Windows and finish setting up this device
@@ -171,20 +171,12 @@ WhatsNewInWindows -Disable
 # Предложить способы завершения настройки этого устройства для наиболее эффективного использования Windows (значение по умолчанию)
 # WhatsNewInWindows -Enable
 
-# Don't let Microsoft use your diagnostic data for personalized tips, ads, and recommendations
-# Не разрешать корпорации Майкрософт использовать диагностические данные для персонализированных советов, рекламы и рекомендаций
-TailoredExperiences -Disable
-
-# Let Microsoft use your diagnostic data for personalized tips, ads, and recommendations (default value)
-# Разрешить корпорации Майкрософт использовать диагностические данные для персонализированных советов, рекламы и рекомендаций (значение по умолчанию)
-# TailoredExperiences -Enable
-
-# Disable Bing search in the Start menu
-# Отключить в меню "Пуск" поиск через Bing
+# Disable Bing search in the Start menu. File Explorer restart needed
+# Отключить в меню "Пуск" поиск через Bing. Необходим перезапуск проводника
 BingSearch -Disable
 
-# Enable Bing search in the Start menu (default value)
-# Включить поиск через Bing в меню "Пуск" (значение по умолчанию)
+# Enable Bing search in the Start menu (default value). File Explorer restart needed
+# Включить поиск через Bing в меню "Пуск" (значение по умолчанию). Необходим перезапуск проводника
 # BingSearch -Enable
 #endregion Privacy & Telemetry
 
@@ -261,12 +253,12 @@ FileTransferDialog -Detailed
 # Отображать диалоговое окно передачи файлов в свернутом виде (значение по умолчанию)
 # FileTransferDialog -Compact
 
-# Display the Recycle Bin delete confirmation dialog
-# Запрашивать подтверждение на удаление файлов в корзину
+# Display the Recycle Bin delete confirmation dialog. File Explorer restart needed
+# Запрашивать подтверждение на удаление файлов в корзину. Необходим перезапуск проводника
 RecycleBinDeleteConfirmation -Enable
 
-# Do not display the Recycle Bin delete confirmation dialog (default value)
-# Не запрашивать подтверждение на удаление файлов в корзину (значение по умолчанию)
+# Do not display the Recycle Bin delete confirmation dialog (default value). File Explorer restart needed
+# Не запрашивать подтверждение на удаление файлов в корзину (значение по умолчанию). Необходим перезапуск проводника
 # RecycleBinDeleteConfirmation -Disable
 
 # Hide user folders in "This PC"
@@ -434,12 +426,12 @@ TaskManagerWindow -Expanded
 # Запускать Диспетчер задач в свернутом виде (значение по умолчанию)
 # TaskManagerWindow -Compact
 
-# Do not add the "- Shortcut" suffix to the file name of created shortcuts
-# Не добавлять "- ярлык" к имени создаваемых ярлыков
+# Do not add the "- Shortcut" suffix to the file name of created shortcuts. File Explorer restart needed
+# Не добавлять "- ярлык" к имени создаваемых ярлыков. Необходим перезапуск проводника
 ShortcutsSuffix -Disable
 
-# Add the "- Shortcut" suffix to the file name of created shortcuts (default value)
-# Добавлять "- ярлык" к имени создаваемых ярлыков (значение по умолчанию)
+# Add the "- Shortcut" suffix to the file name of created shortcuts (default value). File Explorer restart needed
+# Добавлять "- ярлык" к имени создаваемых ярлыков (значение по умолчанию). Необходим перезапуск проводника
 # ShortcutsSuffix -Enable
 
 # When I snap a window, do not show what I can snap next to it
@@ -471,6 +463,14 @@ Install-Cursors -Dark
 # Set default cursors
 # Установить курсоры по умолчанию
 # Install-Cursors -Default
+
+# Turn off mouse acceleration ("Enhance pointer precision"): the pointer moves the same distance however fast the mouse is moved
+# Отключить ускорение мыши ("Повышенная точность установки указателя"): указатель проходит одно и то же расстояние при любой скорости движения мыши
+# MouseAcceleration -Disable
+
+# Turn on mouse acceleration ("Enhance pointer precision") (default value)
+# Включить ускорение мыши ("Повышенная точность установки указателя") (значение по умолчанию)
+# MouseAcceleration -Enable
 
 # Hide recently added apps on Start
 # Скрывать недавно добавленные приложения в меню "Пуск"
@@ -523,8 +523,8 @@ PinToStart -Tiles ControlPanel, DevicesPrinters
 #endregion UI & Personalization
 
 #region WSL
-# Enable Windows Subsystem for Linux (WSL), install the latest WSL Linux kernel version, and a Linux distribution using a pop-up form. An Internet connection is required
-# Установить подсистему Windows для Linux (WSL), последний пакет обновления ядра Linux и дистрибутив Linux, используя всплывающую форму. Требуется соединение с интернетом
+# Enable Windows Subsystem for Linux (WSL), install the latest WSL Linux kernel version, and a Linux distribution using a pop-up form. An Internet connection is required. Restart needed
+# Установить подсистему Windows для Linux (WSL), последний пакет обновления ядра Linux и дистрибутив Linux, используя всплывающую форму. Требуется соединение с интернетом. Необходима перезагрузка
 # Install-WSL
 #endregion WSL
 
@@ -561,12 +561,12 @@ Win32LongPathsSupport -Enable
 # Отключить поддержку длинных путей, ограниченных по умолчанию 260 символами (значение по умолчанию)
 # Win32LongPathsSupport -Disable
 
-# Display the Stop error parameters when a BSoD occurs
-# Отображать параметры Stop-ошибки при появлении BSoD
+# Display the Stop error parameters when a BSoD occurs. Restart needed
+# Отображать параметры Stop-ошибки при появлении BSoD. Необходима перезагрузка
 BSoDStopError -Enable
 
-# Do not display the Stop error parameters when a BSoD occurs (default value)
-# Не отображать параметры Stop-ошибки при появлении BSoD (значение по умолчанию)
+# Do not display the Stop error parameters when a BSoD occurs (default value). Restart needed
+# Не отображать параметры Stop-ошибки при появлении BSoD (значение по умолчанию). Необходима перезагрузка
 # BSoDStopError -Disable
 
 # Turn off Delivery Optimization
@@ -759,13 +759,6 @@ StickyShift -Disable
 # Включить залипание клавиши Shift после 5 нажатий (значение по умолчанию)
 # StickyShift -Enable
 
-# Turn off mouse acceleration ("Enhance pointer precision"): the pointer moves the same distance however fast the mouse is moved
-# Отключить ускорение мыши ("Повышенная точность установки указателя"): указатель проходит одно и то же расстояние при любой скорости движения мыши
-# MouseAcceleration -Disable
-
-# Turn on mouse acceleration ("Enhance pointer precision") (default value)
-# Включить ускорение мыши ("Повышенная точность установки указателя") (значение по умолчанию)
-# MouseAcceleration -Enable
 # Don't use AutoPlay for all media and devices
 # Не использовать автозапуск для всех носителей и устройств
 Autoplay -Disable
@@ -821,12 +814,12 @@ PreventEdgeShortcutCreation -Channels Stable, Beta, Dev, Canary
 # Не предотвращать создание ярлыков на рабочем столе при обновлении Microsoft Edge (значение по умолчанию)
 # PreventEdgeShortcutCreation -Disable
 
-# Back up the system registry to the %SystemRoot%\System32\config\RegBack folder when the PC restarts and create the RegIdleBackup task in Task Scheduler to manage subsequent backups
-# Создавать копии реестра при перезагрузке ПК и задание RegIdleBackup в Планировщике для управления последующими резервными копиями
+# Back up the system registry to the %SystemRoot%\System32\config\RegBack folder when the PC restarts and create the RegIdleBackup task in Task Scheduler to manage subsequent backups. Restart needed
+# Создавать копии реестра при перезагрузке ПК и задание RegIdleBackup в Планировщике для управления последующими резервными копиями. Необходима перезагрузка
 RegistryBackup -Enable
 
-# Do not back up the system registry to the %SystemRoot%\System32\config\RegBack folder (default value)
-# Не создавать копии реестра при перезагрузке ПК (значение по умолчанию)
+# Do not back up the system registry to the %SystemRoot%\System32\config\RegBack folder (default value). Restart needed
+# Не создавать копии реестра при перезагрузке ПК (значение по умолчанию). Необходима перезагрузка
 # RegistryBackup -Disable
 #endregion System
 

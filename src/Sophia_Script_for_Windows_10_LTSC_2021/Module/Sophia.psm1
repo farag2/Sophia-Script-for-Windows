@@ -817,13 +817,13 @@ function LanguageListAccess
 
 <#
 	.SYNOPSIS
-	The permission for apps to show me personalized ads by using my advertising ID
+	The permission for apps to show me personalized ads by using my advertising ID and for Microsoft to use my diagnostic data for personalized tips, ads, and recommendations
 
 	.PARAMETER Disable
-	Do not let apps show me personalized ads by using my advertising ID
+	Do not let apps show me personalized ads by using my advertising ID and do not let Microsoft use my diagnostic data for personalized tips, ads, and recommendations
 
 	.PARAMETER Enable
-	Let apps show me personalized ads by using my advertising ID
+	Let apps show me personalized ads by using my advertising ID and let Microsoft use my diagnostic data for personalized tips, ads, and recommendations
 
 	.EXAMPLE
 	AdvertisingID -Disable
@@ -856,6 +856,8 @@ function AdvertisingID
 	# Remove all policies in order to make changes visible in UI
 	Remove-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Windows\AdvertisingInfo -Name DisabledByGroupPolicy -Force -ErrorAction Ignore
 	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\AdvertisingInfo -Name DisabledByGroupPolicy
+	Remove-ItemProperty -Path HKCU:\Software\Policies\Microsoft\Windows\CloudContent -Name DisableTailoredExperiencesWithDiagnosticData -Force -ErrorAction Ignore
+	Remove-Policy -Scope User -Path Software\Policies\Microsoft\Windows\CloudContent -Name DisableTailoredExperiencesWithDiagnosticData
 
 	if (-not (Test-Path -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo))
 	{
@@ -867,10 +869,12 @@ function AdvertisingID
 		"Disable"
 		{
 			New-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo -Name Enabled -PropertyType DWord -Value 0 -Force
+			New-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\Privacy -Name TailoredExperiencesWithDiagnosticDataEnabled -PropertyType DWord -Value 0 -Force
 		}
 		"Enable"
 		{
 			New-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo -Name Enabled -PropertyType DWord -Value 1 -Force
+			New-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\Privacy -Name TailoredExperiencesWithDiagnosticDataEnabled -PropertyType DWord -Value 1 -Force
 		}
 	}
 }
@@ -927,61 +931,6 @@ function WhatsNewInWindows
 		"Enable"
 		{
 			New-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\UserProfileEngagement -Name ScoobeSystemSettingEnabled -PropertyType DWord -Value 1 -Force
-		}
-	}
-}
-
-<#
-	.SYNOPSIS
-	Tailored experiences
-
-	.PARAMETER Disable
-	Do not let Microsoft use your diagnostic data for personalized tips, ads, and recommendations
-
-	.PARAMETER Enable
-	Let Microsoft use your diagnostic data for personalized tips, ads, and recommendations
-
-	.EXAMPLE
-	TailoredExperiences -Disable
-
-	.EXAMPLE
-	TailoredExperiences -Enable
-
-	.NOTES
-	Current user
-#>
-function TailoredExperiences
-{
-	param
-	(
-		[Parameter(
-			Mandatory = $true,
-			ParameterSetName = "Disable"
-		)]
-		[switch]
-		$Disable,
-
-		[Parameter(
-			Mandatory = $true,
-			ParameterSetName = "Enable"
-		)]
-		[switch]
-		$Enable
-	)
-
-	# Remove all policies in order to make changes visible in UI
-	Remove-ItemProperty -Path HKCU:\Software\Policies\Microsoft\Windows\CloudContent -Name DisableTailoredExperiencesWithDiagnosticData -Force -ErrorAction Ignore
-	Remove-Policy -Scope User -Path Software\Policies\Microsoft\Windows\CloudContent -Name DisableTailoredExperiencesWithDiagnosticData
-
-	switch ($PSCmdlet.ParameterSetName)
-	{
-		"Disable"
-		{
-			New-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\Privacy -Name TailoredExperiencesWithDiagnosticDataEnabled -PropertyType DWord -Value 0 -Force
-		}
-		"Enable"
-		{
-			New-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\Privacy -Name TailoredExperiencesWithDiagnosticDataEnabled -PropertyType DWord -Value 1 -Force
 		}
 	}
 }
@@ -3126,6 +3075,67 @@ function Install-Cursors
 
 	# Reload cursors on-the-fly
 	[WinAPI.Cursor]::SystemParametersInfo(0x0057, 0, [IntPtr]::Zero, 0)
+}
+
+<#
+	.SYNOPSIS
+	Mouse acceleration ("Enhance pointer precision")
+
+	.PARAMETER Disable
+	Turn off mouse acceleration: the pointer moves the same distance however fast the mouse is moved
+
+	.PARAMETER Enable
+	Turn on mouse acceleration (default value)
+
+	.EXAMPLE
+	MouseAcceleration -Disable
+
+	.EXAMPLE
+	MouseAcceleration -Enable
+
+	.NOTES
+	Current user
+#>
+function MouseAcceleration
+{
+	param
+	(
+		[Parameter(
+			Mandatory = $true,
+			ParameterSetName = "Disable"
+		)]
+		[switch]
+		$Disable,
+
+		[Parameter(
+			Mandatory = $true,
+			ParameterSetName = "Enable"
+		)]
+		[switch]
+		$Enable
+	)
+
+	switch ($PSCmdlet.ParameterSetName)
+	{
+		"Disable"
+		{
+			New-ItemProperty -Path "HKCU:\Control Panel\Mouse" -Name MouseSpeed -PropertyType String -Value 0 -Force
+			New-ItemProperty -Path "HKCU:\Control Panel\Mouse" -Name MouseThreshold1 -PropertyType String -Value 0 -Force
+			New-ItemProperty -Path "HKCU:\Control Panel\Mouse" -Name MouseThreshold2 -PropertyType String -Value 0 -Force
+
+			# Apply the new values at once, without signing out
+			[void][WinAPI.Mouse]::SetAcceleration($false)
+		}
+		"Enable"
+		{
+			New-ItemProperty -Path "HKCU:\Control Panel\Mouse" -Name MouseSpeed -PropertyType String -Value 1 -Force
+			New-ItemProperty -Path "HKCU:\Control Panel\Mouse" -Name MouseThreshold1 -PropertyType String -Value 6 -Force
+			New-ItemProperty -Path "HKCU:\Control Panel\Mouse" -Name MouseThreshold2 -PropertyType String -Value 10 -Force
+
+			# Apply the new values at once, without signing out
+			[void][WinAPI.Mouse]::SetAcceleration($true)
+		}
+	}
 }
 
 <#
@@ -6113,66 +6123,6 @@ function StickyShift
 	}
 }
 
-<#
-	.SYNOPSIS
-	Mouse acceleration ("Enhance pointer precision")
-
-	.PARAMETER Disable
-	Turn off mouse acceleration: the pointer moves the same distance however fast the mouse is moved
-
-	.PARAMETER Enable
-	Turn on mouse acceleration (default value)
-
-	.EXAMPLE
-	MouseAcceleration -Disable
-
-	.EXAMPLE
-	MouseAcceleration -Enable
-
-	.NOTES
-	Current user
-#>
-function MouseAcceleration
-{
-	param
-	(
-		[Parameter(
-			Mandatory = $true,
-			ParameterSetName = "Disable"
-		)]
-		[switch]
-		$Disable,
-
-		[Parameter(
-			Mandatory = $true,
-			ParameterSetName = "Enable"
-		)]
-		[switch]
-		$Enable
-	)
-
-	switch ($PSCmdlet.ParameterSetName)
-	{
-		"Disable"
-		{
-			New-ItemProperty -Path "HKCU:\Control Panel\Mouse" -Name MouseSpeed -PropertyType String -Value 0 -Force
-			New-ItemProperty -Path "HKCU:\Control Panel\Mouse" -Name MouseThreshold1 -PropertyType String -Value 0 -Force
-			New-ItemProperty -Path "HKCU:\Control Panel\Mouse" -Name MouseThreshold2 -PropertyType String -Value 0 -Force
-
-			# Apply the new values at once, without signing out
-			[void][WinAPI.Mouse]::SetAcceleration($false)
-		}
-		"Enable"
-		{
-			New-ItemProperty -Path "HKCU:\Control Panel\Mouse" -Name MouseSpeed -PropertyType String -Value 1 -Force
-			New-ItemProperty -Path "HKCU:\Control Panel\Mouse" -Name MouseThreshold1 -PropertyType String -Value 6 -Force
-			New-ItemProperty -Path "HKCU:\Control Panel\Mouse" -Name MouseThreshold2 -PropertyType String -Value 10 -Force
-
-			# Apply the new values at once, without signing out
-			[void][WinAPI.Mouse]::SetAcceleration($true)
-		}
-	}
-}
 <#
 	.SYNOPSIS
 	AutoPlay for all media and devices

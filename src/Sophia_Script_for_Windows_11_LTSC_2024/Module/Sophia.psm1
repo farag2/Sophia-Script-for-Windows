@@ -826,13 +826,13 @@ function LanguageListAccess
 
 <#
 	.SYNOPSIS
-	The permission for apps to show me personalized ads by using my advertising ID
+	The permission for apps to show me personalized ads by using my advertising ID and for Microsoft to use my diagnostic data for personalized tips, ads, and recommendations
 
 	.PARAMETER Disable
-	Do not let apps show me personalized ads by using my advertising ID
+	Do not let apps show me personalized ads by using my advertising ID and do not let Microsoft use my diagnostic data for personalized tips, ads, and recommendations
 
 	.PARAMETER Enable
-	Let apps show me personalized ads by using my advertising ID
+	Let apps show me personalized ads by using my advertising ID and let Microsoft use my diagnostic data for personalized tips, ads, and recommendations
 
 	.EXAMPLE
 	AdvertisingID -Disable
@@ -865,6 +865,8 @@ function AdvertisingID
 	# Remove all policies in order to make changes visible in UI
 	Remove-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Windows\AdvertisingInfo -Name DisabledByGroupPolicy -Force -ErrorAction Ignore
 	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\AdvertisingInfo -Name DisabledByGroupPolicy
+	Remove-ItemProperty -Path HKCU:\Software\Policies\Microsoft\Windows\CloudContent -Name DisableTailoredExperiencesWithDiagnosticData -Force -ErrorAction Ignore
+	Remove-Policy -Scope User -Path Software\Policies\Microsoft\Windows\CloudContent -Name DisableTailoredExperiencesWithDiagnosticData
 
 	if (-not (Test-Path -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo))
 	{
@@ -876,10 +878,12 @@ function AdvertisingID
 		"Disable"
 		{
 			New-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo -Name Enabled -PropertyType DWord -Value 0 -Force
+			New-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\Privacy -Name TailoredExperiencesWithDiagnosticDataEnabled -PropertyType DWord -Value 0 -Force
 		}
 		"Enable"
 		{
 			New-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo -Name Enabled -PropertyType DWord -Value 1 -Force
+			New-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\Privacy -Name TailoredExperiencesWithDiagnosticDataEnabled -PropertyType DWord -Value 1 -Force
 		}
 	}
 }
@@ -1158,68 +1162,13 @@ function WhatsNewInWindows
 
 <#
 	.SYNOPSIS
-	Tailored experiences
+	Bing search in the Start menu and search highlights
 
 	.PARAMETER Disable
-	Do not let Microsoft use your diagnostic data for personalized tips, ads, and recommendations
+	Disable Bing search in the Start menu and hide search highlights
 
 	.PARAMETER Enable
-	Let Microsoft use your diagnostic data for personalized tips, ads, and recommendations
-
-	.EXAMPLE
-	TailoredExperiences -Disable
-
-	.EXAMPLE
-	TailoredExperiences -Enable
-
-	.NOTES
-	Current user
-#>
-function TailoredExperiences
-{
-	param
-	(
-		[Parameter(
-			Mandatory = $true,
-			ParameterSetName = "Disable"
-		)]
-		[switch]
-		$Disable,
-
-		[Parameter(
-			Mandatory = $true,
-			ParameterSetName = "Enable"
-		)]
-		[switch]
-		$Enable
-	)
-
-	# Remove all policies in order to make changes visible in UI
-	Remove-ItemProperty -Path HKCU:\Software\Policies\Microsoft\Windows\CloudContent -Name DisableTailoredExperiencesWithDiagnosticData -Force -ErrorAction Ignore
-	Remove-Policy -Scope User -Path Software\Policies\Microsoft\Windows\CloudContent -Name DisableTailoredExperiencesWithDiagnosticData
-
-	switch ($PSCmdlet.ParameterSetName)
-	{
-		"Disable"
-		{
-			New-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\Privacy -Name TailoredExperiencesWithDiagnosticDataEnabled -PropertyType DWord -Value 0 -Force
-		}
-		"Enable"
-		{
-			New-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\Privacy -Name TailoredExperiencesWithDiagnosticDataEnabled -PropertyType DWord -Value 1 -Force
-		}
-	}
-}
-
-<#
-	.SYNOPSIS
-	Bing search in the Start menu
-
-	.PARAMETER Disable
-	Disable Bing search in the Start menu
-
-	.PARAMETER Enable
-	Enable Bing search in the Start menu
+	Enable Bing search in the Start menu and show search highlights
 
 	.EXAMPLE
 	BingSearch -Disable
@@ -1249,6 +1198,15 @@ function BingSearch
 		$Enable
 	)
 
+	# Remove all policies in order to make changes visible in UI
+	Remove-ItemProperty -Path "HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search" -Name EnableDynamicContentInWSB -Force -ErrorAction Ignore
+	Remove-Policy -Scope Computer -Path "SOFTWARE\Policies\Microsoft\Windows\Windows Search" -Name EnableDynamicContentInWSB
+
+	if (-not (Test-Path -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\SearchSettings))
+	{
+		New-Item -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\SearchSettings -Force
+	}
+
 	switch ($PSCmdlet.ParameterSetName)
 	{
 		"Disable"
@@ -1258,13 +1216,18 @@ function BingSearch
 				New-Item -Path HKCU:\Software\Policies\Microsoft\Windows\Explorer -Force
 			}
 			New-ItemProperty -Path HKCU:\Software\Policies\Microsoft\Windows\Explorer -Name DisableSearchBoxSuggestions -PropertyType DWord -Value 1 -Force
-
 			Add-Policy -Scope User -Path Software\Policies\Microsoft\Windows\Explorer -Name DisableSearchBoxSuggestions -Type DWORD -Value 1
+
+			# Search highlights come from the web search and are hidden together with it
+			New-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\SearchSettings -Name IsDynamicSearchBoxEnabled -PropertyType DWord -Value 0 -Force
 		}
 		"Enable"
 		{
+			Remove-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\Search -Name BingSearchEnabled -Force -ErrorAction Ignore
 			Remove-ItemProperty -Path HKCU:\Software\Policies\Microsoft\Windows\Explorer -Name DisableSearchBoxSuggestions -Force -ErrorAction Ignore
 			Remove-Policy -Scope User -Path Software\Policies\Microsoft\Windows\Explorer -Name DisableSearchBoxSuggestions
+
+			New-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\SearchSettings -Name IsDynamicSearchBoxEnabled -PropertyType DWord -Value 1 -Force
 		}
 	}
 }
@@ -2257,93 +2220,6 @@ function TaskbarSearch
 
 <#
 	.SYNOPSIS
-	Search highlights
-
-	.PARAMETER Hide
-	Hide search highlights
-
-	.PARAMETER Show
-	Show search highlights
-
-	.EXAMPLE
-	SearchHighlights -Hide
-
-	.EXAMPLE
-	SearchHighlights -Show
-
-	.NOTES
-	Current user
-#>
-function SearchHighlights
-{
-	param
-	(
-		[Parameter(
-			Mandatory = $true,
-			ParameterSetName = "Hide"
-		)]
-		[switch]
-		$Hide,
-
-		[Parameter(
-			Mandatory = $true,
-			ParameterSetName = "Show"
-		)]
-		[switch]
-		$Show
-	)
-
-	# Remove all policies in order to make changes visible in UI
-	Remove-ItemProperty -Path "HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search" -Name EnableDynamicContentInWSB -Force -ErrorAction Ignore
-	Remove-Policy -Scope Computer -Path "SOFTWARE\Policies\Microsoft\Windows\Windows Search" -Name EnableDynamicContentInWSB
-
-	switch ($PSCmdlet.ParameterSetName)
-	{
-		"Hide"
-		{
-			# Check whether "Ask Copilot" and "Find results in Web" are disabled. Disabling them also disables Search Highlights automatically
-			$BingSearchEnabled = [Microsoft.Win32.Registry]::GetValue("HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Search", "BingSearchEnabled", $null)
-			$DisableSearchBoxSuggestions = [Microsoft.Win32.Registry]::GetValue("HKEY_CURRENT_USER\Software\Policies\Microsoft\Windows\Explorer", "DisableSearchBoxSuggestions", $null)
-			if (($BingSearchEnabled -eq 0) -or ($DisableSearchBoxSuggestions -eq 1))
-			{
-				Write-Information -MessageData "" -InformationAction Continue
-				Write-Verbose -Message ($Localization.FunctionSkipped -f $MyInvocation.Line.Trim()) -Verbose
-				Write-Error -Message ($Localization.FunctionSkipped -f $MyInvocation.Line.Trim()) -ErrorAction SilentlyContinue
-
-				return
-			}
-			else
-			{
-				New-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\SearchSettings -Name IsDynamicSearchBoxEnabled -PropertyType DWord -Value 0 -Force
-			}
-		}
-		"Show"
-		{
-			# Search highlights need the web search: tell if it was turned off
-			$ChangedFunctions = @()
-			if ([Microsoft.Win32.Registry]::GetValue("HKEY_CURRENT_USER\Software\Policies\Microsoft\Windows\Explorer", "DisableSearchBoxSuggestions", $null) -eq 1)
-			{
-				$ChangedFunctions += "BingSearch"
-			}
-			if ($ChangedFunctions)
-			{
-				Write-Information -MessageData "" -InformationAction Continue
-				Write-Verbose -Message ($Localization.LinkedFunctionsChanged -f $MyInvocation.Line.Trim(), ($ChangedFunctions -join ", ")) -Verbose
-				Write-Error -Message ($Localization.LinkedFunctionsChanged -f $MyInvocation.Line.Trim(), ($ChangedFunctions -join ", ")) -ErrorAction SilentlyContinue
-			}
-
-			# Enable "Ask Copilot" and "Find results in Web" in Windows Search in order to enable Search Highlights
-			Remove-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\Search -Name BingSearchEnabled -Force -ErrorAction Ignore
-			Remove-ItemProperty -Path HKCU:\Software\Policies\Microsoft\Windows\Explorer -Name DisableSearchBoxSuggestions -Force -ErrorAction Ignore
-			Remove-Policy -Scope User -Path Software\Policies\Microsoft\Windows\Explorer -Name DisableSearchBoxSuggestions
-
-			New-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\SearchSettings -Name IsDynamicSearchBoxEnabled -PropertyType DWord -Value 1 -Force
-		}
-	}
-}
-
-<#
-	.SYNOPSIS
 	Task view button on the taskbar
 
 	.PARAMETER Hide
@@ -3261,6 +3137,67 @@ function Install-Cursors
 
 	# Reload cursors on-the-fly
 	[WinAPI.Cursor]::SystemParametersInfo(0x0057, 0, [IntPtr]::Zero, 0)
+}
+
+<#
+	.SYNOPSIS
+	Mouse acceleration ("Enhance pointer precision")
+
+	.PARAMETER Disable
+	Turn off mouse acceleration: the pointer moves the same distance however fast the mouse is moved
+
+	.PARAMETER Enable
+	Turn on mouse acceleration (default value)
+
+	.EXAMPLE
+	MouseAcceleration -Disable
+
+	.EXAMPLE
+	MouseAcceleration -Enable
+
+	.NOTES
+	Current user
+#>
+function MouseAcceleration
+{
+	param
+	(
+		[Parameter(
+			Mandatory = $true,
+			ParameterSetName = "Disable"
+		)]
+		[switch]
+		$Disable,
+
+		[Parameter(
+			Mandatory = $true,
+			ParameterSetName = "Enable"
+		)]
+		[switch]
+		$Enable
+	)
+
+	switch ($PSCmdlet.ParameterSetName)
+	{
+		"Disable"
+		{
+			New-ItemProperty -Path "HKCU:\Control Panel\Mouse" -Name MouseSpeed -PropertyType String -Value 0 -Force
+			New-ItemProperty -Path "HKCU:\Control Panel\Mouse" -Name MouseThreshold1 -PropertyType String -Value 0 -Force
+			New-ItemProperty -Path "HKCU:\Control Panel\Mouse" -Name MouseThreshold2 -PropertyType String -Value 0 -Force
+
+			# Apply the new values at once, without signing out
+			[void][WinAPI.Mouse]::SetAcceleration($false)
+		}
+		"Enable"
+		{
+			New-ItemProperty -Path "HKCU:\Control Panel\Mouse" -Name MouseSpeed -PropertyType String -Value 1 -Force
+			New-ItemProperty -Path "HKCU:\Control Panel\Mouse" -Name MouseThreshold1 -PropertyType String -Value 6 -Force
+			New-ItemProperty -Path "HKCU:\Control Panel\Mouse" -Name MouseThreshold2 -PropertyType String -Value 10 -Force
+
+			# Apply the new values at once, without signing out
+			[void][WinAPI.Mouse]::SetAcceleration($true)
+		}
+	}
 }
 
 <#
@@ -6217,66 +6154,6 @@ function StickyShift
 	}
 }
 
-<#
-	.SYNOPSIS
-	Mouse acceleration ("Enhance pointer precision")
-
-	.PARAMETER Disable
-	Turn off mouse acceleration: the pointer moves the same distance however fast the mouse is moved
-
-	.PARAMETER Enable
-	Turn on mouse acceleration (default value)
-
-	.EXAMPLE
-	MouseAcceleration -Disable
-
-	.EXAMPLE
-	MouseAcceleration -Enable
-
-	.NOTES
-	Current user
-#>
-function MouseAcceleration
-{
-	param
-	(
-		[Parameter(
-			Mandatory = $true,
-			ParameterSetName = "Disable"
-		)]
-		[switch]
-		$Disable,
-
-		[Parameter(
-			Mandatory = $true,
-			ParameterSetName = "Enable"
-		)]
-		[switch]
-		$Enable
-	)
-
-	switch ($PSCmdlet.ParameterSetName)
-	{
-		"Disable"
-		{
-			New-ItemProperty -Path "HKCU:\Control Panel\Mouse" -Name MouseSpeed -PropertyType String -Value 0 -Force
-			New-ItemProperty -Path "HKCU:\Control Panel\Mouse" -Name MouseThreshold1 -PropertyType String -Value 0 -Force
-			New-ItemProperty -Path "HKCU:\Control Panel\Mouse" -Name MouseThreshold2 -PropertyType String -Value 0 -Force
-
-			# Apply the new values at once, without signing out
-			[void][WinAPI.Mouse]::SetAcceleration($false)
-		}
-		"Enable"
-		{
-			New-ItemProperty -Path "HKCU:\Control Panel\Mouse" -Name MouseSpeed -PropertyType String -Value 1 -Force
-			New-ItemProperty -Path "HKCU:\Control Panel\Mouse" -Name MouseThreshold1 -PropertyType String -Value 6 -Force
-			New-ItemProperty -Path "HKCU:\Control Panel\Mouse" -Name MouseThreshold2 -PropertyType String -Value 10 -Force
-
-			# Apply the new values at once, without signing out
-			[void][WinAPI.Mouse]::SetAcceleration($true)
-		}
-	}
-}
 <#
 	.SYNOPSIS
 	AutoPlay for all media and devices

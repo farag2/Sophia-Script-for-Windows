@@ -26,7 +26,6 @@ CreatingRestorePoint                      = 正在创建还原点...
 WindowsServiceNotFound                    = 未找到"{0}"服务。
 NoScheduledTasksFound                     = 未找到计划任务。
 ScheduledTasks                            = 计划任务
-BingSearchDisabled                        = "开始"菜单中的 Web 搜索已禁用。
 TaskbarSmallIcons                         = 您正在使用小任务栏按钮。
 CustomStartMenuFound                      = 已安装第三方开始菜单。
 OneDriveNotInstalled                      = OneDrive 已卸载。

@@ -25,7 +25,6 @@ CreatingRestorePoint                      = Un point de restauration est en cour
 WindowsServiceNotFound                    = Le service "{0}" est introuvable.
 NoScheduledTasksFound                     = Aucune tâche planifiée trouvée.
 ScheduledTasks                            = Tâches planifiées
-BingSearchDisabled                        = La recherche web est déjà désactivée dans le menu Démarrer.
 TaskbarSmallIcons                         = Vous utilisez les petits boutons de la barre des tâches.
 CustomStartMenuFound                      = Un menu Démarrer tiers est installé.
 OneDriveNotInstalled                      = OneDrive est déjà désinstallé.

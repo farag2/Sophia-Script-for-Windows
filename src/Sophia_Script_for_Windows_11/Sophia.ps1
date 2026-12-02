@@ -160,12 +160,12 @@ LanguageListAccess -Disable
 # Позволить веб-сайтам предоставлять местную информацию за счет доступа к списку языков (значение по умолчанию)
 # LanguageListAccess -Enable
 
-# Do not let apps show me personalized ads by using my advertising ID
-# Не разрешать приложениям показывать персонализированную рекламу с помощью моего идентификатора рекламы
+# Do not let apps show me personalized ads by using my advertising ID and do not let Microsoft use my diagnostic data for personalized tips, ads, and recommendations
+# Не разрешать приложениям показывать персонализированную рекламу с помощью моего идентификатора рекламы, а корпорации Майкрософт использовать диагностические данные для персонализированных советов, рекламы и рекомендаций
 AdvertisingID -Disable
 
-# Let apps show me personalized ads by using my advertising ID (default value)
-# Разрешить приложениям показывать персонализированную рекламу с помощью моего идентификатора рекламы (значение по умолчанию)
+# Let apps show me personalized ads by using my advertising ID and let Microsoft use my diagnostic data for personalized tips, ads, and recommendations (default value)
+# Разрешить приложениям показывать персонализированную рекламу с помощью моего идентификатора рекламы, а корпорации Майкрософт использовать диагностические данные для персонализированных советов, рекламы и рекомендаций (значение по умолчанию)
 # AdvertisingID -Enable
 
 # Hide the Windows welcome experiences after updates and occasionally when I sign in to highlight what's new and suggested
@@ -208,20 +208,12 @@ WhatsNewInWindows -Disable
 # Предложить способы завершения настройки этого устройства для наиболее эффективного использования Windows (значение по умолчанию)
 # WhatsNewInWindows -Enable
 
-# Don't let Microsoft use your diagnostic data for personalized tips, ads, and recommendations
-# Не разрешать корпорации Майкрософт использовать диагностические данные для персонализированных советов, рекламы и рекомендаций
-TailoredExperiences -Disable
-
-# Let Microsoft use your diagnostic data for personalized tips, ads, and recommendations (default value)
-# Разрешить корпорации Майкрософт использовать диагностические данные для персонализированных советов, рекламы и рекомендаций (значение по умолчанию)
-# TailoredExperiences -Enable
-
-# Disable Bing search in the Start menu
-# Отключить в меню "Пуск" поиск через Bing
+# Disable Bing search in the Start menu and hide search highlights. File Explorer restart needed
+# Отключить в меню "Пуск" поиск через Bing и скрыть главное в поиске. Необходим перезапуск проводника
 BingSearch -Disable
 
-# Enable Bing search in the Start menu (default value)
-# Включить поиск через Bing в меню "Пуск" (значение по умолчанию)
+# Enable Bing search in the Start menu and show search highlights (default value). File Explorer restart needed
+# Включить поиск через Bing в меню "Пуск" и показать главное в поиске (значение по умолчанию). Необходим перезапуск проводника
 # BingSearch -Enable
 #endregion Privacy & Telemetry
 
@@ -234,12 +226,12 @@ ThisPC -Show
 # Скрыть значок "Этот компьютер" на рабочем столе (значение по умолчанию)
 # ThisPC -Hide
 
-# Do not use item check boxes
-# Не использовать флажки для выбора элементов
+# Do not use item check boxes (default value)
+# Не использовать флажки для выбора элементов (значение по умолчанию)
 CheckBoxes -Disable
 
-# Use item check boxes (default value)
-# Использовать флажки для выбора элементов (значение по умолчанию)
+# Use item check boxes
+# Использовать флажки для выбора элементов
 # CheckBoxes -Enable
 
 # Show hidden files, folders, and drives
@@ -298,12 +290,12 @@ FileTransferDialog -Detailed
 # Отображать диалоговое окно передачи файлов в свернутом виде (значение по умолчанию)
 # FileTransferDialog -Compact
 
-# Display the Recycle Bin delete confirmation dialog
-# Запрашивать подтверждение на удаление файлов в корзину
+# Display the Recycle Bin delete confirmation dialog. File Explorer restart needed
+# Запрашивать подтверждение на удаление файлов в корзину. Необходим перезапуск проводника
 RecycleBinDeleteConfirmation -Enable
 
-# Do not display the Recycle Bin delete confirmation dialog (default value)
-# Не запрашивать подтверждение на удаление файлов в корзину (значение по умолчанию)
+# Do not display the Recycle Bin delete confirmation dialog (default value). File Explorer restart needed
+# Не запрашивать подтверждение на удаление файлов в корзину (значение по умолчанию). Необходим перезапуск проводника
 # RecycleBinDeleteConfirmation -Disable
 
 # Hide recently used files in File Explorer Home
@@ -338,20 +330,20 @@ NavigationPaneExpand -Disable
 # Развернуть до открытой папки область навигации
 # NavigationPaneExpand -Enable
 
-# Set taskbar position to the bottom (default value)
-# Расположить панель задач внизу экрана (значение по умолчанию)
+# Set taskbar position to the bottom (default value). File Explorer restart needed
+# Расположить панель задач внизу экрана (значение по умолчанию). Необходим перезапуск проводника
 TaskbarPosition -Bottom
 
-# Set taskbar position to the top
-# Расположить панель задач вверху экрана
+# Set taskbar position to the top. File Explorer restart needed
+# Расположить панель задач вверху экрана. Необходим перезапуск проводника
 # TaskbarPosition -Top
 
-# Set taskbar position to the left
-# Расположить панель задач слева
+# Set taskbar position to the left. File Explorer restart needed
+# Расположить панель задач слева. Необходим перезапуск проводника
 # TaskbarPosition -Left
 
-# Set taskbar position to the right
-# Расположить панель задач справа
+# Set taskbar position to the right. File Explorer restart needed
+# Расположить панель задач справа. Необходим перезапуск проводника
 # TaskbarPosition -Right
 
 # Set taskbar alignment to the center (default value)
@@ -385,14 +377,6 @@ TaskbarSearch -Hide
 # Show the search box on the taskbar (default value)
 # Показать поле поиска на панели задач (значение по умолчанию)
 # TaskbarSearch -SearchBox
-
-# Hide search highlights
-# Скрыть главное в поиске
-SearchHighlights -Hide
-
-# Show search highlights (default value)
-# Показать главное в поиске (значение по умолчанию)
-# SearchHighlights -Show
 
 # Hide the Task view button from the taskbar
 # Скрыть кнопку "Представление задач" с панели задач
@@ -430,8 +414,8 @@ TaskbarCombine -Always
 # Объединить кнопки панели задач и никогда не скрывать метки
 # TaskbarCombine -Never
 
-# Unpin Microsoft Edge, Microsoft Store, and Outlook shortcuts from the taskbar
-# Открепить ярлыки Microsoft Edge, Microsoft Store и Outlook от панели задач
+# Unpin Microsoft Edge, Microsoft Store, and Outlook shortcuts from the taskbar. File Explorer restart needed
+# Открепить ярлыки Microsoft Edge, Microsoft Store и Outlook от панели задач. Необходим перезапуск проводника
 UnpinTaskbarShortcuts -Shortcuts Edge, Store, Outlook
 
 # Enable "End task" in the taskbar by right-click
@@ -486,12 +470,12 @@ JPEGWallpapersQuality -Max
 # Установить коэффициент качества обоев рабочего стола в формате JPEG по умолчанию
 # JPEGWallpapersQuality -Default
 
-# Do not add the "- Shortcut" suffix to the file name of created shortcuts
-# Не добавлять "- ярлык" к имени создаваемых ярлыков
+# Do not add the "- Shortcut" suffix to the file name of created shortcuts. File Explorer restart needed
+# Не добавлять "- ярлык" к имени создаваемых ярлыков. Необходим перезапуск проводника
 ShortcutsSuffix -Disable
 
-# Add the "- Shortcut" suffix to the file name of created shortcuts (default value)
-# Добавлять "- ярлык" к имени создаваемых ярлыков (значение по умолчанию)
+# Add the "- Shortcut" suffix to the file name of created shortcuts (default value). File Explorer restart needed
+# Добавлять "- ярлык" к имени создаваемых ярлыков (значение по умолчанию). Необходим перезапуск проводника
 # ShortcutsSuffix -Enable
 
 # When I snap a window, do not show what I can snap next to it
@@ -523,6 +507,14 @@ Install-Cursors -Dark
 # Set default cursors
 # Установить курсоры по умолчанию
 # Install-Cursors -Default
+
+# Turn off mouse acceleration ("Enhance pointer precision"): the pointer moves the same distance however fast the mouse is moved
+# Отключить ускорение мыши ("Повышенная точность установки указателя"): указатель проходит одно и то же расстояние при любой скорости движения мыши
+# MouseAcceleration -Disable
+
+# Turn on mouse acceleration ("Enhance pointer precision") (default value)
+# Включить ускорение мыши ("Повышенная точность установки указателя") (значение по умолчанию)
+# MouseAcceleration -Enable
 
 # Hide recently added apps on Start
 # Не показывать недавно добавленные приложения на начальном экране
@@ -596,8 +588,8 @@ StartAccountNotifications -Hide
 #endregion OneDrive
 
 #region WSL
-# Enable Windows Subsystem for Linux (WSL), install the latest WSL Linux kernel version, and a Linux distribution using a pop-up form. An Internet connection is required
-# Установить подсистему Windows для Linux (WSL), последний пакет обновления ядра Linux и дистрибутив Linux, используя всплывающую форму. Требуется соединение с интернетом
+# Enable Windows Subsystem for Linux (WSL), install the latest WSL Linux kernel version, and a Linux distribution using a pop-up form. An Internet connection is required. Restart needed
+# Установить подсистему Windows для Linux (WSL), последний пакет обновления ядра Linux и дистрибутив Linux, используя всплывающую форму. Требуется соединение с интернетом. Необходима перезагрузка
 # Install-WSL
 #endregion WSL
 
@@ -618,12 +610,12 @@ Install-DotNetRuntimes -Runtimes NET10, NET11
 # Выключить Windows Sandbox (значение по умолчанию). Необходима перезагрузка
 # WindowsSandbox -Disable
 
-# Turn on Storage Sense
-# Включить Контроль памяти
+# Turn on Storage Sense (default value)
+# Включить Контроль памяти (значение по умолчанию)
 StorageSense -Enable
 
-# Turn off Storage Sense (default value)
-# Выключить Контроль памяти (значение по умолчанию)
+# Turn off Storage Sense
+# Выключить Контроль памяти
 # StorageSense -Disable
 
 # Enable Windows long path support to lift the 260-character path limit
@@ -634,12 +626,12 @@ Win32LongPathsSupport -Enable
 # Отключить поддержку длинных путей, ограниченных по умолчанию 260 символами (значение по умолчанию)
 # Win32LongPathsSupport -Disable
 
-# Display the Stop error parameters when a BSoD occurs
-# Отображать параметры Stop-ошибки при появлении BSoD
+# Display the Stop error parameters when a BSoD occurs. Restart needed
+# Отображать параметры Stop-ошибки при появлении BSoD. Необходима перезагрузка
 BSoDStopError -Enable
 
-# Do not display the Stop error parameters when a BSoD occurs (default value)
-# Не отображать параметры Stop-ошибки при появлении BSoD (значение по умолчанию)
+# Do not display the Stop error parameters when a BSoD occurs (default value). Restart needed
+# Не отображать параметры Stop-ошибки при появлении BSoD (значение по умолчанию). Необходима перезагрузка
 # BSoDStopError -Disable
 
 # Turn off Delivery Optimization
@@ -824,13 +816,6 @@ StickyShift -Disable
 # Включить залипание клавиши Shift после 5 нажатий (значение по умолчанию)
 # StickyShift -Enable
 
-# Turn off mouse acceleration ("Enhance pointer precision"): the pointer moves the same distance however fast the mouse is moved
-# Отключить ускорение мыши ("Повышенная точность установки указателя"): указатель проходит одно и то же расстояние при любой скорости движения мыши
-# MouseAcceleration -Disable
-
-# Turn on mouse acceleration ("Enhance pointer precision") (default value)
-# Включить ускорение мыши ("Повышенная точность установки указателя") (значение по умолчанию)
-# MouseAcceleration -Enable
 # Don't use AutoPlay for all media and devices
 # Не использовать автозапуск для всех носителей и устройств
 Autoplay -Disable
@@ -902,20 +887,20 @@ PreventEdgeShortcutCreation -Channels Stable, Beta, Dev, Canary
 # Не предотвращать создание ярлыков на рабочем столе при обновлении Microsoft Edge (значение по умолчанию)
 # PreventEdgeShortcutCreation -Disable
 
-# Back up the system registry to the %SystemRoot%\System32\config\RegBack folder when the PC restarts and create the RegIdleBackup task in Task Scheduler to manage subsequent backups
-# Создавать копии реестра при перезагрузке ПК и задание RegIdleBackup в Планировщике для управления последующими резервными копиями
+# Back up the system registry to the %SystemRoot%\System32\config\RegBack folder when the PC restarts and create the RegIdleBackup task in Task Scheduler to manage subsequent backups. Restart needed
+# Создавать копии реестра при перезагрузке ПК и задание RegIdleBackup в Планировщике для управления последующими резервными копиями. Необходима перезагрузка
 RegistryBackup -Enable
 
-# Do not back up the system registry to the %SystemRoot%\System32\config\RegBack folder (default value)
-# Не создавать копии реестра при перезагрузке ПК (значение по умолчанию)
+# Do not back up the system registry to the %SystemRoot%\System32\config\RegBack folder (default value). Restart needed
+# Не создавать копии реестра при перезагрузке ПК (значение по умолчанию). Необходима перезагрузка
 # RegistryBackup -Disable
 
-# Disable Windows AI functions
-# Выключить функции, связанные с ИИ Windows
+# Disable the Recall feature of Windows
+# Отключить функцию Recall в Windows
 WindowsAI -Disable
 
-# Enable Windows AI functions (default value)
-# Включить функции, связанные с ИИ Windows (значение по умолчанию)
+# Enable the Recall feature of Windows (default value)
+# Включить функцию Recall в Windows (значение по умолчанию)
 # WindowsAI -Enable
 #endregion System
 
@@ -1084,12 +1069,12 @@ DNSoverHTTPS -Cloudflare
 # Установить DNS-серверы вашего провайдера (значение по умолчанию)
 # DNSoverHTTPS -Reset
 
-# Enable Local Security Authority protection to prevent code injection. Restart needed
-# Включить защиту локальной системы безопасности, чтобы предотвратить внедрение кода. Необходима перезагрузка
+# Enable Local Security Authority protection to prevent code injection (default value). Restart needed
+# Включить защиту локальной системы безопасности, чтобы предотвратить внедрение кода (значение по умолчанию). Необходима перезагрузка
 # LocalSecurityAuthority -Enable
 
-# Disable Local Security Authority protection (default value). Restart needed
-# Выключить защиту локальной системы безопасности (значение по умолчанию). Необходима перезагрузка
+# Disable Local Security Authority protection. Restart needed
+# Выключить защиту локальной системы безопасности. Необходима перезагрузка
 # LocalSecurityAuthority -Disable
 
 # Choose when to be notified about changes to your computer: never notify

@@ -25,7 +25,6 @@ CreatingRestorePoint                      = Створюється точка в
 WindowsServiceNotFound                    = Відсутня служба "{0}".
 NoScheduledTasksFound                     = Заплановані завдання не знайдено.
 ScheduledTasks                            = Заплановані завдання
-BingSearchDisabled                        = Пошук в інтернеті в меню "Пуск" уже вимкнено.
 TaskbarSmallIcons                         = Ви використовуєте маленькі кнопки панелі завдань.
 CustomStartMenuFound                      = Встановлено стороннє меню "Пуск".
 OneDriveNotInstalled                      = OneDrive вже видалено.

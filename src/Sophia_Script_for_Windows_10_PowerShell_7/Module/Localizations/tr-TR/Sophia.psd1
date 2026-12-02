@@ -26,7 +26,6 @@ CreatingRestorePoint                      = Geri yükleme noktası oluşturuluyo
 WindowsServiceNotFound                    = "{0}" hizmeti bulunamadı.
 NoScheduledTasksFound                     = Zamanlanmış görev bulunamadı.
 ScheduledTasks                            = Zamanlanmış görevler
-BingSearchDisabled                        = Başlat menüsünde web araması zaten devre dışı.
 TaskbarSmallIcons                         = Küçük görev çubuğu düğmelerini kullanıyorsunuz.
 CustomStartMenuFound                      = Üçüncü taraf bir Başlat Menüsü yüklenmiştir.
 OneDriveNotInstalled                      = OneDrive zaten kaldırılmıştır.

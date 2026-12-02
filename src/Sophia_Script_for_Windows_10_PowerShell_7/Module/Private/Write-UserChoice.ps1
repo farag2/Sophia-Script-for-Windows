@@ -90,19 +90,17 @@ function Global:Write-UserChoice
 	# Microsoft has blocked write access to UserChoice key with KB5034765 release, so we have to write values with a copy of powershell.exe to bypass UCPD driver restrictions
 	# UCPD driver tracks all executables to block the access to the registry so all UserChoice records will be made within powershell_temp.exe
 	# Set-Association creates and removes the copy by itself. When the queue is written, Set-Association has already finished
-	$PowerShellTemp = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell_temp.exe"
-	$CopyCreated    = -not (Test-Path -Path $PowerShellTemp)
-	if ($CopyCreated)
+	if (-not (Test-Path -Path "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell_temp.exe"))
 	{
-		Copy-Item -Path "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -Destination $PowerShellTemp -Force
+		Copy-Item -Path "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -Destination "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell_temp.exe" -Force
+
+		# The copy made here is removed here
+		$CopyCreated = $true
 	}
 
 	# Writing the owner needs WRITE_OWNER and writing the DACL needs WRITE_DAC, so both rights are requested
 	$UserSID = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 	$SDDL    = "O:$($UserSID)G:$($UserSID)D:AI(D;;DC;;;$($UserSID))"
-
-	# The keys are passed in a file: a command line is too short for hundreds of them
-	$ListFile = "$env:TEMP\UserChoice.txt"
 
 	try
 	{
@@ -116,13 +114,14 @@ function Global:Write-UserChoice
 			{
 				$Choice.SubKey, $Choice.ProgId, (Get-Hash -ProgId $Choice.ProgId -Extension $Choice.Extension -Minute $Minute), $Choice.Protect -join "`t"
 			}
-			[System.IO.File]::WriteAllLines($ListFile, [string[]]$Lines, [System.Text.UTF8Encoding]::new($true))
+			# The keys are passed in a file: a command line is too short for hundreds of them
+			[System.IO.File]::WriteAllLines("$env:TEMP\UserChoice.txt", [string[]]$Lines, [System.Text.UTF8Encoding]::new($true))
 
 			# .NET methods are used instead of cmdlets: powershell_temp.exe doesn't load the registry provider and returns no objects, so it finishes faster
-			& $PowerShellTemp -NoProfile -Command {
-				param ($ListFile, $SDDL)
+			& "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell_temp.exe" -NoProfile -Command {
+				param ($SDDL)
 
-				foreach ($Line in [System.IO.File]::ReadAllLines($ListFile))
+				foreach ($Line in [System.IO.File]::ReadAllLines("$env:TEMP\UserChoice.txt"))
 				{
 					$SubKey, $ProgId, $ProgHash, $Protect = $Line.Split("`t")
 
@@ -141,7 +140,7 @@ function Global:Write-UserChoice
 						$Key.Close()
 					}
 				}
-			} -args $ListFile, $SDDL
+			} -args $SDDL
 
 			[array]$Choices = $Choices | Where-Object -FilterScript {[WinAPI.PatentHash]::GetKeyMinute($_.SubKey) -ne $Minute}
 			if (-not $Choices)
@@ -152,11 +151,11 @@ function Global:Write-UserChoice
 	}
 	finally
 	{
-		Remove-Item -Path $ListFile -Force -ErrorAction Ignore
+		Remove-Item -Path "$env:TEMP\UserChoice.txt" -Force -ErrorAction Ignore
 
 		if ($CopyCreated)
 		{
-			Remove-Item -Path $PowerShellTemp -Force -ErrorAction Ignore
+			Remove-Item -Path "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell_temp.exe" -Force -ErrorAction Ignore
 		}
 	}
 }

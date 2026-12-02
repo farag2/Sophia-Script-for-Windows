@@ -26,7 +26,6 @@ CreatingRestorePoint                      = Visszaállítási pont létrehozása
 WindowsServiceNotFound                    = A "{0}" szolgáltatás nem található.
 NoScheduledTasksFound                     = Nem található ütemezett feladat.
 ScheduledTasks                            = Ütemezett feladatok
-BingSearchDisabled                        = A webes keresés már le van tiltva a Start menüben.
 TaskbarSmallIcons                         = Kis tálcagombokat használ.
 CustomStartMenuFound                      = Egy harmadik fél Start menüje van telepítve.
 OneDriveNotInstalled                      = A OneDrive már eltávolítva van.
