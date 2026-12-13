@@ -374,26 +374,40 @@ function InitialActions
 	}
 	#endregion Defender checks
 
-	# Check for a pending reboot
-	$PendingActions = [Array]::Exists(@(
-		# CBS pending
-		"HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending",
-		"HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootInProgress",
-		"HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\PackagesPending",
-
-		# Windows Update pending
-		"HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\PostRebootReporting",
-		"HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired"
+	# Check for a pending reboot. Windows Update and component servicing are checked apart to name the reason
+	# Windows Update installed updates that need a restart
+	$UpdatesPending = [Array]::Exists(@(
+		"HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired",
+		"HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\PostRebootReporting"
 	),
 	[Predicate[string]]{
 		param($PendingAction)
 
 		Test-Path -Path $PendingAction
 	})
-	if ($PendingActions)
+	# Component servicing installed or removed Windows components (features, language packs, system packages) that need a restart.
+	# Windows Update installs updates through component servicing too, so updates are named first
+	$ComponentsPending = [Array]::Exists(@(
+		"HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending",
+		"HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootInProgress",
+		"HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\PackagesPending"
+	),
+	[Predicate[string]]{
+		param($PendingAction)
+
+		Test-Path -Path $PendingAction
+	})
+	if ($UpdatesPending -or $ComponentsPending)
 	{
 		Write-Information -MessageData "" -InformationAction Continue
-		Write-Warning -Message $Localization.RebootPending
+		if ($UpdatesPending)
+		{
+			Write-Warning -Message $Localization.RebootPendingUpdates
+		}
+		else
+		{
+			Write-Warning -Message $Localization.RebootPendingComponents
+		}
 		Write-Information -MessageData "" -InformationAction Continue
 
 		Show-SupportLinks
