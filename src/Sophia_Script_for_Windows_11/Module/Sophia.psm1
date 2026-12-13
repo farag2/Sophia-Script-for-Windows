@@ -7543,7 +7543,7 @@ function RegistryBackup
 	.NOTES
 	Machine-wide. Microsoft 365 apps: current user
 #>
-function WindowsAI ###
+function WindowsAI
 {
 	param
 	(
