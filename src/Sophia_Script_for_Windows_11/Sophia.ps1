@@ -895,12 +895,12 @@ RegistryBackup -Enable
 # Не создавать копии реестра при перезагрузке ПК (значение по умолчанию). Необходима перезагрузка
 # RegistryBackup -Disable
 
-# Disable the Recall feature of Windows
-# Отключить функцию Recall в Windows
+# Remove Recall and disable Click to Do and the AI features of Notepad, Microsoft 365 apps and Microsoft Edge if they are installed
+# Удалить Recall и отключить Click to Do и ИИ-функции Блокнота, приложений Microsoft 365 и Microsoft Edge, если они установлены
 WindowsAI -Disable
 
-# Enable the Recall feature of Windows (default value)
-# Включить функцию Recall в Windows (значение по умолчанию)
+# Restore Recall and the AI features of Windows and its apps (default value)
+# Восстановить Recall и ИИ-функции Windows и ее приложений (значение по умолчанию)
 # WindowsAI -Enable
 #endregion System
 

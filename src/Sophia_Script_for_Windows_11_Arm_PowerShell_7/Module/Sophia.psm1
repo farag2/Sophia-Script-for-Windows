@@ -7458,13 +7458,13 @@ function RegistryBackup
 
 <#
 	.SYNOPSIS
-	The Recall feature of Windows
+	AI features of Windows and its apps
 
 	.PARAMETER Disable
-	Disable the Recall feature
+	Remove Recall and disable Click to Do, and the AI features of Notepad, Microsoft 365 apps and Microsoft Edge if they are installed
 
 	.PARAMETER Enable
-	Enable the Recall feature
+	Restore Recall and the default state of the AI features of Windows and its apps
 
 	.EXAMPLE
 	WindowsAI -Disable
@@ -7473,7 +7473,16 @@ function RegistryBackup
 	WindowsAI -Enable
 
 	.NOTES
-	Machine-wide
+	Click to Do needs a built-in AI accelerator (NPU)
+
+	.NOTES
+	Microsoft 365 apps: "Experiences that analyze your content" are turned off as a whole, so Designer, Editor suggestions, Translator and dictation are turned off too
+
+	.NOTES
+	Microsoft Edge shows that it is managed by your organization, as with any policy
+
+	.NOTES
+	Machine-wide. Microsoft 365 apps: current user
 #>
 function WindowsAI
 {
@@ -7502,7 +7511,9 @@ function WindowsAI
 	Remove-Policy -Scope User -Path Software\Policies\Microsoft\Windows\WindowsAI -Name DisableAIDataAnalysis
 	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsAI -Name AllowRecallEnablement
 
-	if (-not (Get-CimInstance -Namespace root/CIMV2 -ClassName Win32_PnPEntity | Where-Object -FilterScript {($null -ne $_.ClassGuid) -and ($_.PNPClass -eq "ComputeAccelerator")}))
+	# Click to Do needs a built-in AI accelerator (NPU), that Copilot+ PCs have
+	$NPUExists = [bool](Get-CimInstance -Namespace root/CIMV2 -ClassName Win32_PnPEntity | Where-Object -FilterScript {($null -ne $_.ClassGuid) -and ($_.PNPClass -eq "ComputeAccelerator")})
+	if (-not $NPUExists)
 	{
 		Write-Information -MessageData "" -InformationAction Continue
 		Write-Verbose -Message $Localization.PCNPUSupport -Verbose
@@ -7519,11 +7530,129 @@ function WindowsAI
 		{
 			# Disable Recall
 			Disable-WindowsOptionalFeature -Online -FeatureName Recall -NoRestart -Verbose
+
+			# Click to Do: actions on what is on the screen, offered by Win+Click or Win+Q
+			if ($NPUExists)
+			{
+				if (-not (Test-Path -Path HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsAI))
+				{
+					New-Item -Path HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsAI -Force
+				}
+				New-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsAI -Name DisableClickToDo -PropertyType DWord -Value 1 -Force
+				Add-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsAI -Name DisableClickToDo -Type DWORD -Value 1
+			}
+
+			# Copilot (writing, summarizing and rewriting) in Notepad. Notepad 11.2503.16.0 or later reads the policy
+			if (Get-AppxPackage -Name Microsoft.WindowsNotepad -AllUsers)
+			{
+				if (-not (Test-Path -Path HKLM:\SOFTWARE\Policies\WindowsNotepad))
+				{
+					New-Item -Path HKLM:\SOFTWARE\Policies\WindowsNotepad -Force
+				}
+				New-ItemProperty -Path HKLM:\SOFTWARE\Policies\WindowsNotepad -Name DisableAIFeatures -PropertyType DWord -Value 1 -Force
+
+				# WindowsNotepad.admx is not a default ADMX template
+				if (Test-Path -Path "$env:SystemRoot\PolicyDefinitions\WindowsNotepad.admx")
+				{
+					Add-Policy -Scope Computer -Path SOFTWARE\Policies\WindowsNotepad -Name DisableAIFeatures -Type DWORD -Value 1
+				}
+			}
+
+			# Copilot in the apps of a Microsoft 365 subscription. Office 2021 and 2024 have no Copilot, so their Click-to-Run IDs do not start with "O365".
+			# Microsoft documents no policy for Copilot itself. Copilot is one of the "experiences that analyze your content", and this policy turns them all off,
+			# so Designer, Editor suggestions, Translator and dictation are turned off too. The policy applies to the current user
+			if ((Get-ItemProperty -Path HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration -Name ProductReleaseIds -ErrorAction Ignore).ProductReleaseIds -match "O365")
+			{
+				if (-not (Test-Path -Path HKCU:\Software\Policies\Microsoft\Office\16.0\Common\Privacy))
+				{
+					New-Item -Path HKCU:\Software\Policies\Microsoft\Office\16.0\Common\Privacy -Force
+				}
+				# 1 is enabled, 2 is disabled
+				New-ItemProperty -Path HKCU:\Software\Policies\Microsoft\Office\16.0\Common\Privacy -Name UserContentDisabled -PropertyType DWord -Value 2 -Force
+
+				# office16.admx is not a default ADMX template
+				if (Test-Path -Path "$env:SystemRoot\PolicyDefinitions\office16.admx")
+				{
+					Add-Policy -Scope User -Path Software\Policies\Microsoft\Office\16.0\Common\Privacy -Name UserContentDisabled -Type DWORD -Value 2
+				}
+			}
+
+			# Copilot and the other AI features of Microsoft Edge. Every policy is on Microsoft Learn: https://learn.microsoft.com/deployedge/microsoft-edge-policies
+			# Policies that apply only to work accounts (Microsoft Entra ID) are not set. Microsoft Edge reads the policies when it starts
+			if (Get-Package -Name "Microsoft Edge" -ProviderName Programs -ErrorAction Ignore)
+			{
+				if (-not (Test-Path -Path HKLM:\SOFTWARE\Policies\Microsoft\Edge))
+				{
+					New-Item -Path HKLM:\SOFTWARE\Policies\Microsoft\Edge -Force
+				}
+
+				$EdgePolicies = [ordered]@{
+					# Copilot entry points on the new tab page
+					NewTabPageBingChatEnabled           = 0
+					# Copilot chat suggestions in the address bar
+					CopilotAddressBarSuggestionsEnabled = 0
+					# Copilot browsing actions on behalf of the user
+					CopilotCoworkToolActionsEnabled     = 0
+					# Remix
+					RemixAvailability                   = 0
+					# Interactive Brief that Copilot makes from the content of the tabs
+					BlueprintGWAAvailability            = 0
+					# AI search in the browsing history. Only exact match is left
+					EdgeHistoryAISearchEnabled          = 0
+					# AI generated themes
+					AIGenThemesEnabled                  = 0
+					# Built-in AI APIs for websites
+					BuiltInAIAPIsEnabled                = 0
+					# The local generative AI model. 1 is not to download it and to delete the downloaded one
+					GenAILocalFoundationalModelSettings = 1
+				}
+				foreach ($Name in $EdgePolicies.Keys)
+				{
+					New-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Edge -Name $Name -PropertyType DWord -Value $EdgePolicies[$Name] -Force
+
+					# msedge.admx is not a default ADMX template
+					if (Test-Path -Path "$env:SystemRoot\PolicyDefinitions\msedge.admx")
+					{
+						Add-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Edge -Name $Name -Type DWORD -Value $EdgePolicies[$Name]
+					}
+				}
+			}
 		}
 		"Enable"
 		{
 			# Enable Recall
 			Enable-WindowsOptionalFeature -Online -FeatureName Recall -All -NoRestart -Verbose
+
+			# Click to Do. Its policies are removed on any PC, so a value left from a PC with an NPU does not stay
+			Remove-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsAI, HKCU:\Software\Policies\Microsoft\Windows\WindowsAI -Name DisableClickToDo -Force -ErrorAction Ignore
+			Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsAI -Name DisableClickToDo
+			Remove-Policy -Scope User -Path Software\Policies\Microsoft\Windows\WindowsAI -Name DisableClickToDo
+
+			# Copilot in Notepad
+			Remove-ItemProperty -Path HKLM:\SOFTWARE\Policies\WindowsNotepad -Name DisableAIFeatures -Force -ErrorAction Ignore
+			Remove-Policy -Scope Computer -Path SOFTWARE\Policies\WindowsNotepad -Name DisableAIFeatures
+
+			# Copilot and the other experiences that analyze your content in Microsoft 365 apps
+			Remove-ItemProperty -Path HKCU:\Software\Policies\Microsoft\Office\16.0\Common\Privacy -Name UserContentDisabled -Force -ErrorAction Ignore
+			Remove-Policy -Scope User -Path Software\Policies\Microsoft\Office\16.0\Common\Privacy -Name UserContentDisabled
+
+			# Copilot and the other AI features of Microsoft Edge
+			$EdgePolicies = @(
+				"NewTabPageBingChatEnabled",
+				"CopilotAddressBarSuggestionsEnabled",
+				"CopilotCoworkToolActionsEnabled",
+				"RemixAvailability",
+				"BlueprintGWAAvailability",
+				"EdgeHistoryAISearchEnabled",
+				"AIGenThemesEnabled",
+				"BuiltInAIAPIsEnabled",
+				"GenAILocalFoundationalModelSettings"
+			)
+			Remove-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Edge -Name $EdgePolicies -Force -ErrorAction Ignore
+			foreach ($Name in $EdgePolicies)
+			{
+				Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Edge -Name $Name
+			}
 		}
 	}
 }

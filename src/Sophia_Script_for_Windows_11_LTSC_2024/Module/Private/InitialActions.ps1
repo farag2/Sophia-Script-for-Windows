@@ -562,69 +562,73 @@ function InitialActions
 		until ($Choice -ne $KeyboardArrows)
 	}
 
-	# Check whether Secure Boot is enabled and UEFI has the latest certificates installed
-	try
+	# Secure Boot and its certificates exist only on UEFI. A computer that boots in Legacy BIOS mode has nothing to check
+	if ($env:firmware_type -eq "UEFI")
 	{
-		$SecureBootEnabled = Confirm-SecureBootUEFI
-	}
-	catch
-	{
-		$SecureBootEnabled = $false
-	}
-
-	if ($SecureBootEnabled)
-	{
+		# Check whether Secure Boot is enabled and UEFI has the latest certificates installed
 		try
 		{
-			$DbContainsCA2023 = [System.Text.Encoding]::ASCII.GetString((Get-SecureBootUEFI -Name db -ErrorAction Stop).Bytes) -match "Windows UEFI CA 2023"
+			$SecureBootEnabled = Confirm-SecureBootUEFI
 		}
 		catch
 		{
-			$DbContainsCA2023 = $false
+			$SecureBootEnabled = $false
 		}
 
-		if (-not $DbContainsCA2023)
+		if ($SecureBootEnabled)
+		{
+			try
+			{
+				$DbContainsCA2023 = [System.Text.Encoding]::ASCII.GetString((Get-SecureBootUEFI -Name db -ErrorAction Stop).Bytes) -match "Windows UEFI CA 2023"
+			}
+			catch
+			{
+				$DbContainsCA2023 = $false
+			}
+
+			if (-not $DbContainsCA2023)
+			{
+				Write-Information -MessageData "" -InformationAction Continue
+				Write-Verbose -Message $Localization.UpdateUEFICertificates -Verbose
+				Write-Error -Message $Localization.UpdateUEFICertificates -ErrorAction SilentlyContinue
+
+				Write-Information -MessageData "" -InformationAction Continue
+				Write-Warning -Message "https://techcommunity.microsoft.com/blog/windows-itpro-blog/updating-microsoft-secure-boot-keys/4055324"
+				Write-Warning -Message "https://techcommunity.microsoft.com/blog/hardware-dev-center/signing-with-the-new-2023-microsoft-uefi-certificates-what-submitters-need-to-kn/4455787"
+
+				do
+				{
+					$Choice = Show-Menu -Menu @($Yes, $No) -Default 2
+
+					switch ($Choice)
+					{
+						$Yes
+						{
+							Write-Information -MessageData "" -InformationAction Continue
+							Write-Error -Message "https://techcommunity.microsoft.com/blog/windows-itpro-blog/updating-microsoft-secure-boot-keys/4055324" -ErrorAction SilentlyContinue
+							Write-Error -Message "https://techcommunity.microsoft.com/blog/hardware-dev-center/signing-with-the-new-2023-microsoft-uefi-certificates-what-submitters-need-to-kn/4455787" -ErrorAction SilentlyContinue
+
+							Start-Process -FilePath "https://techcommunity.microsoft.com/blog/windows-itpro-blog/updating-microsoft-secure-boot-keys/4055324"
+							Start-Process -FilePath "https://techcommunity.microsoft.com/blog/hardware-dev-center/signing-with-the-new-2023-microsoft-uefi-certificates-what-submitters-need-to-kn/4455787"
+						}
+						$No
+						{
+							continue
+						}
+						$KeyboardArrows {}
+					}
+				}
+				until ($Choice -ne $KeyboardArrows)
+			}
+		}
+		else
 		{
 			Write-Information -MessageData "" -InformationAction Continue
-			Write-Verbose -Message $Localization.UpdateUEFICertificates -Verbose
-			Write-Error -Message $Localization.UpdateUEFICertificates -ErrorAction SilentlyContinue
-
-			Write-Information -MessageData "" -InformationAction Continue
-			Write-Warning -Message "https://techcommunity.microsoft.com/blog/windows-itpro-blog/updating-microsoft-secure-boot-keys/4055324"
-			Write-Warning -Message "https://techcommunity.microsoft.com/blog/hardware-dev-center/signing-with-the-new-2023-microsoft-uefi-certificates-what-submitters-need-to-kn/4455787"
-
-			do
-			{
-				$Choice = Show-Menu -Menu @($Yes, $No) -Default 2
-
-				switch ($Choice)
-				{
-					$Yes
-					{
-						Write-Information -MessageData "" -InformationAction Continue
-						Write-Error -Message "https://techcommunity.microsoft.com/blog/windows-itpro-blog/updating-microsoft-secure-boot-keys/4055324" -ErrorAction SilentlyContinue
-						Write-Error -Message "https://techcommunity.microsoft.com/blog/hardware-dev-center/signing-with-the-new-2023-microsoft-uefi-certificates-what-submitters-need-to-kn/4455787" -ErrorAction SilentlyContinue
-
-						Start-Process -FilePath "https://techcommunity.microsoft.com/blog/windows-itpro-blog/updating-microsoft-secure-boot-keys/4055324"
-						Start-Process -FilePath "https://techcommunity.microsoft.com/blog/hardware-dev-center/signing-with-the-new-2023-microsoft-uefi-certificates-what-submitters-need-to-kn/4455787"
-					}
-					$No
-					{
-						continue
-					}
-					$KeyboardArrows {}
-				}
-			}
-			until ($Choice -ne $KeyboardArrows)
+			Write-Verbose -Message $Localization.EnableSecureBoot -Verbose
+			Write-Error -Message $Localization.EnableSecureBoot -ErrorAction SilentlyContinue
+			Write-Verbose -Message "https://support.microsoft.com/en-us/windows/security/devicesecurity/windows-11-and-secure-boot" -Verbose
+			Write-Error -Message "https://support.microsoft.com/en-us/windows/security/devicesecurity/windows-11-and-secure-boot" -ErrorAction SilentlyContinue
 		}
-	}
-	else
-	{
-		Write-Information -MessageData "" -InformationAction Continue
-		Write-Verbose -Message $Localization.EnableSecureBoot -Verbose
-		Write-Error -Message $Localization.EnableSecureBoot -ErrorAction SilentlyContinue
-		Write-Verbose -Message "https://support.microsoft.com/en-us/windows/security/devicesecurity/windows-11-and-secure-boot" -Verbose
-		Write-Error -Message "https://support.microsoft.com/en-us/windows/security/devicesecurity/windows-11-and-secure-boot" -ErrorAction SilentlyContinue
 	}
 
 	# If you do not use old applications, there's no need to force old applications based on legacy .NET Framework 2.0, 3.0, or 3.5 to use .NET Framework 4.8.1
