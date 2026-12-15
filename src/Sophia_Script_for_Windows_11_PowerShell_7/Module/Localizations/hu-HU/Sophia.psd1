@@ -58,6 +58,7 @@ ProgIdNotExists                           = A ProgId "{0}" nem létezik.
 AllFilesFilter                            = Minden fájl
 JSONNotValid                              = A JSON fájl "{0}" érvénytelen.
 PackageNotInstalled                       = A(z) "{0}" alkalmazás nincs telepítve.
+PhoneLink                                 = Telefon-kapcsolat
 PackageIsInstalled                        = A {0} legújabb verziója már telepítve van.
 PCNPUSupport                              = A számítógépén nincs beépített mesterséges intelligencia-gyorsító (NPU), ezért a Click to Do és az eszközön futó többi AI-funkció nem támogatott. A Click to Do szabálya nem kerül alkalmazásra.
 UWPAppsTitle                              = UWP-alkalmazások

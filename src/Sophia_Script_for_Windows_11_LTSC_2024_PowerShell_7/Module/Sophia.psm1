@@ -890,13 +890,13 @@ function AdvertisingID
 
 <#
 	.SYNOPSIS
-	The Windows welcome experiences after updates and occasionally when I sign in to highlight what's new and suggested
+	The Windows welcome experience after updates and when signed in to show what's new and suggested
 
 	.PARAMETER Hide
-	Hide the Windows welcome experiences after updates and occasionally when I sign in to highlight what's new and suggested
+	Hide the Windows welcome experience after updates and when signed in to show what's new and suggested
 
 	.PARAMETER Show
-	Show the Windows welcome experiences after updates and occasionally when I sign in to highlight what's new and suggested
+	Show the Windows welcome experience after updates and when signed in to show what's new and suggested
 
 	.EXAMPLE
 	WindowsWelcomeExperience -Hide
@@ -2276,13 +2276,13 @@ function TaskViewButton
 
 <#
 	.SYNOPSIS
-	Seconds on the taskbar clock
+	Seconds in system tray clock
 
 	.PARAMETER Show
-	Show seconds on the taskbar clock
+	Show seconds in system tray clock
 
 	.PARAMETER Hide
-	Hide seconds on the taskbar clock
+	Hide seconds in system tray clock
 
 	.EXAMPLE
 	SecondsInSystemClock -Show

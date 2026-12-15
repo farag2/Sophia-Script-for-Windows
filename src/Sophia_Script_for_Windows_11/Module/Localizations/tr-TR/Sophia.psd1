@@ -57,6 +57,7 @@ ProgIdNotExists                           = ProgId "{0}" mevcut değildir.
 AllFilesFilter                            = Tüm Dosyalar
 JSONNotValid                              = JSON dosyası "{0}" geçerli değil.
 PackageNotInstalled                       = "{0}" uygulaması yüklü değil.
+PhoneLink                                 = Telefon Bağlantısı
 PackageIsInstalled                        = {0}'ın en son sürümü zaten yüklü.
 PCNPUSupport                              = Bilgisayarınızda yerleşik bir yapay zeka hızlandırıcısı (NPU) bulunmadığından Click to Do ve cihazda çalışan diğer yapay zeka işlevleri desteklenmemektedir. Click to Do politikası uygulanmayacaktır.
 UWPAppsTitle                              = UWP Uygulamaları

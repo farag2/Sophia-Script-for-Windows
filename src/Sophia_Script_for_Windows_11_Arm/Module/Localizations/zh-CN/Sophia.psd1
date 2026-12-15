@@ -57,6 +57,7 @@ ProgIdNotExists                           = ProgId"{0}"不存在。
 AllFilesFilter                            = 所有文件
 JSONNotValid                              = JSON 文件"{0}"无效。
 PackageNotInstalled                       = 未安装"{0}"应用程序。
+PhoneLink                                 = 手机连接
 PackageIsInstalled                        = 最新版本的 {0} 已安装。
 PCNPUSupport                              = 您的电脑未内置 AI 加速器 (NPU)，因此不支持 Click to Do 以及其他在设备上运行的 AI 功能。不会应用 Click to Do 的策略。
 UWPAppsTitle                              = UWP 应用

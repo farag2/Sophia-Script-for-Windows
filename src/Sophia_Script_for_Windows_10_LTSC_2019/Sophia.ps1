@@ -164,7 +164,7 @@ CheckBoxes -Disable
 # CheckBoxes -Enable
 
 # Show hidden files, folders, and drives
-# Отобразить скрытые файлы, папки и диски
+# Показывать скрытые файлы, папки и диски
 HiddenItems -Enable
 
 # Do not show hidden files, folders, and drives (default value)
@@ -441,11 +441,11 @@ Install-VCRedist
 Install-DotNetRuntimes -Runtimes NET10, NET11
 
 # Enable Windows Sandbox. Restart needed
-# Включить Windows Sandbox. Необходима перезагрузка
+# Включить Песочницу Windows. Необходима перезагрузка
 # WindowsSandbox -Enable
 
 # Disable Windows Sandbox (default value). Restart needed
-# Выключить Windows Sandbox (значение по умолчанию). Необходима перезагрузка
+# Выключить Песочницу Windows (значение по умолчанию). Необходима перезагрузка
 # WindowsSandbox -Disable
 
 # Turn on Storage Sense

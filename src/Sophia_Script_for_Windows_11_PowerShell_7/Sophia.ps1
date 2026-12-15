@@ -153,11 +153,11 @@ SigninInfo -Disable
 # SigninInfo -Enable
 
 # Do not let websites show me locally relevant content by accessing my language list
-# Не позволять веб-сайтам предоставлять местную информацию за счет доступа к списку языков
+# Не позволять веб-сайтам отображать локальный контент за счет доступа к моему списку языков
 LanguageListAccess -Disable
 
 # Let websites show me locally relevant content by accessing my language list (default value)
-# Позволить веб-сайтам предоставлять местную информацию за счет доступа к списку языков (значение по умолчанию)
+# Позволить веб-сайтам отображать локальный контент за счет доступа к моему списку языков (значение по умолчанию)
 # LanguageListAccess -Enable
 
 # Do not let apps show me personalized ads by using my advertising ID and do not let Microsoft use my diagnostic data for personalized tips, ads, and recommendations
@@ -168,12 +168,12 @@ AdvertisingID -Disable
 # Разрешить приложениям показывать персонализированную рекламу с помощью моего идентификатора рекламы, а корпорации Майкрософт использовать диагностические данные для персонализированных советов, рекламы и рекомендаций (значение по умолчанию)
 # AdvertisingID -Enable
 
-# Hide the Windows welcome experiences after updates and occasionally when I sign in to highlight what's new and suggested
-# Скрывать экран приветствия Windows после обновлений и иногда при входе, чтобы сообщить о новых функциях и предложениях
+# Hide the Windows welcome experience after updates and when signed in to show what's new and suggested
+# Скрывать интерфейс приветствия Windows после обновлений и при входе в систему, чтобы показать новые и рекомендуемые возможности
 WindowsWelcomeExperience -Hide
 
-# Show the Windows welcome experiences after updates and occasionally when I sign in to highlight what's new and suggested (default value)
-# Показывать экран приветствия Windows после обновлений и иногда при входе, чтобы сообщить о новых функциях и предложениях (значение по умолчанию)
+# Show the Windows welcome experience after updates and when signed in to show what's new and suggested (default value)
+# Показывать интерфейс приветствия Windows после обновлений и при входе в систему, чтобы показать новые и рекомендуемые возможности (значение по умолчанию)
 # WindowsWelcomeExperience -Show
 
 # Get tips and suggestions when I use Windows (default value)
@@ -235,7 +235,7 @@ CheckBoxes -Disable
 # CheckBoxes -Enable
 
 # Show hidden files, folders, and drives
-# Отобразить скрытые файлы, папки и диски
+# Показывать скрытые файлы, папки и диски
 HiddenItems -Enable
 
 # Do not show hidden files, folders, and drives (default value)
@@ -386,12 +386,12 @@ TaskViewButton -Hide
 # Отобразить кнопку "Представление задач" на панели задач (значение по умолчанию)
 # TaskViewButton -Show
 
-# Show seconds on the taskbar clock
-# Показывать секунды на часах на панели задач
+# Show seconds in system tray clock
+# Показывать секунды на часах в области уведомлений
 SecondsInSystemClock -Show
 
-# Hide seconds on the taskbar clock (default value)
-# Скрыть секунды на часах на панели задач (значение по умолчанию)
+# Hide seconds in system tray clock (default value)
+# Скрыть секунды на часах в области уведомлений (значение по умолчанию)
 # SecondsInSystemClock -Hide
 
 # Show time in Notification Center
@@ -571,6 +571,14 @@ StartAccountNotifications -Hide
 # Show Microsoft account-related notifications on Start (default value)
 # Отображать на начальном экране уведомления, касающиеся учетной записи Microsoft (значение по умолчанию)
 # StartAccountNotifications -Show
+
+# Hide mobile device on Start
+# Не показывать мобильное устройство на начальном экране
+StartMobileDevice -Hide
+
+# Show mobile device on Start (default value)
+# Показывать мобильное устройство на начальном экране (значение по умолчанию)
+# StartMobileDevice -Show
 #endregion UI & Personalization
 
 #region OneDrive
@@ -603,11 +611,11 @@ Install-VCRedist
 Install-DotNetRuntimes -Runtimes NET10, NET11
 
 # Enable Windows Sandbox. Restart needed
-# Включить Windows Sandbox. Необходима перезагрузка
+# Включить Песочницу Windows. Необходима перезагрузка
 # WindowsSandbox -Enable
 
 # Disable Windows Sandbox (default value). Restart needed
-# Выключить Windows Sandbox (значение по умолчанию). Необходима перезагрузка
+# Выключить Песочницу Windows (значение по умолчанию). Необходима перезагрузка
 # WindowsSandbox -Disable
 
 # Turn on Storage Sense (default value)
@@ -876,7 +884,7 @@ RestorePreviousFolders -Disable
 DefaultTerminalApp -WindowsTerminal
 
 # Set Windows Console Host as the default terminal app to host the user interface for command-line applications (default value)
-# Установить Windows Console Host как приложение терминала по умолчанию для размещения пользовательского интерфейса для приложений командной строки (значение по умолчанию)
+# Установить Узел консоли Windows как приложение терминала по умолчанию для размещения пользовательского интерфейса для приложений командной строки (значение по умолчанию)
 # DefaultTerminalApp -ConsoleHost
 
 # List Microsoft Edge channels to prevent desktop shortcut creation upon its update
@@ -896,11 +904,11 @@ RegistryBackup -Enable
 # RegistryBackup -Disable
 
 # Disable Recall, Click to Do and the AI features of Notepad, Paint, Microsoft 365 apps and Microsoft Edge if they are installed
-# Отключить Recall, Click to Do и ИИ-функции Блокнота, Paint, приложений Microsoft 365 и Microsoft Edge, если они установлены
+# Отключить функции "Недавнее" (Recall) и "Действие щелчком" (Click to Do), а также ИИ-функции Блокнота, Paint, приложений Microsoft 365 и Microsoft Edge, если они установлены
 WindowsAI -Disable
 
 # Enable Recall and the AI features of Windows and its apps (default value)
-# Включить Recall и ИИ-функции Windows и ее приложений (значение по умолчанию)
+# Включить функцию "Недавнее" (Recall) и ИИ-функции Windows и ее приложений (значение по умолчанию)
 # WindowsAI -Enable
 #endregion System
 

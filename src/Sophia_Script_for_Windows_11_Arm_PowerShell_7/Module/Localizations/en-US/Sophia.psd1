@@ -58,6 +58,7 @@ ProgIdNotExists                           = The ProgId "{0}" does not exist.
 AllFilesFilter                            = All Files
 JSONNotValid                              = The JSON file "{0}" is not valid.
 PackageNotInstalled                       = The "{0}" app is not installed.
+PhoneLink                                 = Phone Link
 PackageIsInstalled                        = The latest version of {0} is already installed.
 PCNPUSupport                              = Your PC does not have a built-in AI accelerator (NPU), so Click to Do and other AI features that run on the device are not supported. The Click to Do policy will not be applied.
 UWPAppsTitle                              = UWP Apps

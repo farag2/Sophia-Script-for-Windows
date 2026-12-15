@@ -909,13 +909,13 @@ function AdvertisingID
 
 <#
 	.SYNOPSIS
-	The Windows welcome experiences after updates and occasionally when I sign in to highlight what's new and suggested
+	The Windows welcome experience after updates and when signed in to show what's new and suggested
 
 	.PARAMETER Hide
-	Hide the Windows welcome experiences after updates and occasionally when I sign in to highlight what's new and suggested
+	Hide the Windows welcome experience after updates and when signed in to show what's new and suggested
 
 	.PARAMETER Show
-	Show the Windows welcome experiences after updates and occasionally when I sign in to highlight what's new and suggested
+	Show the Windows welcome experience after updates and when signed in to show what's new and suggested
 
 	.EXAMPLE
 	WindowsWelcomeExperience -Hide
@@ -2370,13 +2370,13 @@ function TaskViewButton
 
 <#
 	.SYNOPSIS
-	Seconds on the taskbar clock
+	Seconds in system tray clock
 
 	.PARAMETER Show
-	Show seconds on the taskbar clock
+	Show seconds in system tray clock
 
 	.PARAMETER Hide
-	Hide seconds on the taskbar clock
+	Hide seconds in system tray clock
 
 	.EXAMPLE
 	SecondsInSystemClock -Show
@@ -3863,6 +3863,81 @@ function StartAccountNotifications
 		"Show"
 		{
 			Remove-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced -Name Start_AccountNotifications -Force -ErrorAction Ignore
+		}
+	}
+}
+
+<#
+	.SYNOPSIS
+	Mobile device on Start
+
+	.PARAMETER Hide
+	Hide mobile device on Start
+
+	.PARAMETER Show
+	Show mobile device on Start
+
+	.EXAMPLE
+	StartMobileDevice -Hide
+
+	.EXAMPLE
+	StartMobileDevice -Show
+
+	.NOTES
+	Current user
+#>
+function StartMobileDevice
+{
+	param
+	(
+		[Parameter(
+			Mandatory = $true,
+			ParameterSetName = "Hide"
+		)]
+		[switch]
+		$Hide,
+
+		[Parameter(
+			Mandatory = $true,
+			ParameterSetName = "Show"
+		)]
+		[switch]
+		$Show
+	)
+
+	if ((Get-Process -Name Start11Srv, StartMenu -ErrorAction Ignore) -or ((Get-Process -Name explorer -ErrorAction Ignore).Modules | Where-Object -FilterScript {$_.ModuleName -like "StartAllBack*.dll"}))
+	{
+		Write-Information -MessageData "" -InformationAction Continue
+		Write-Verbose -Message ($Localization.CustomStartMenuFound, ($Localization.FunctionSkipped -f $MyInvocation.Line.Trim()) -join " ") -Verbose
+		Write-Error -Message ($Localization.CustomStartMenuFound, ($Localization.FunctionSkipped -f $MyInvocation.Line.Trim()) -join " ") -ErrorAction SilentlyContinue
+
+		return
+	}
+
+	# The pane belongs to the Phone Link app: without the app there is nothing to show or to hide
+	if (-not (Get-AppxPackage -Name Microsoft.YourPhone))
+	{
+		Write-Information -MessageData "" -InformationAction Continue
+		Write-Verbose -Message (($Localization.PackageNotInstalled -f $Localization.PhoneLink), ($Localization.FunctionSkipped -f $MyInvocation.Line.Trim()) -join " ") -Verbose
+		Write-Error -Message (($Localization.PackageNotInstalled -f $Localization.PhoneLink), ($Localization.FunctionSkipped -f $MyInvocation.Line.Trim()) -join " ") -ErrorAction SilentlyContinue
+
+		return
+	}
+
+	if (-not (Test-Path -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\Start\Companions\Microsoft.YourPhone_8wekyb3d8bbwe))
+	{
+		New-Item -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\Start\Companions\Microsoft.YourPhone_8wekyb3d8bbwe -Force
+	}
+
+	switch ($PSCmdlet.ParameterSetName)
+	{
+		"Hide"
+		{
+			New-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\Start\Companions\Microsoft.YourPhone_8wekyb3d8bbwe -Name IsEnabled -PropertyType DWord -Value 0 -Force
+		}
+		"Show"
+		{
+			New-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\Start\Companions\Microsoft.YourPhone_8wekyb3d8bbwe -Name IsEnabled -PropertyType DWord -Value 1 -Force
 		}
 	}
 }
