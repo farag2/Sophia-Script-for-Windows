@@ -3878,7 +3878,7 @@ function StartAccountNotifications
 	Uninstall OneDrive
 
 	.PARAMETER Install
-	Install OneDrive depending on which installer is triggered
+	Install OneDrive for the current user
 
 	.PARAMETER AllUsers
 	Install OneDrive for all users to %ProgramFiles% depending on which installer is triggered. Used with the Install parameter
@@ -3924,6 +3924,39 @@ function OneDrive
 	Remove-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Windows\OneDrive -Name DisableFileSyncNGSC -Force -ErrorAction Ignore
 	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\OneDrive -Name DisableFileSyncNGSC
 
+	# OneDrive registers its photos app as a program of its own, with its own uninstaller. The uninstaller of OneDrive leaves it,
+	# and with it the files, the tasks and the services the two share, so it is uninstalled wherever OneDrive itself is not installed.
+	# A record whose uninstaller is gone is removed: it uninstalls nothing, it makes Windows believe that OneDrive is still installed,
+	# and the one of the photos app for all users makes the uninstaller of OneDrive of the current user do nothing
+	$UninstallOrphanedPhotos = {
+		$UninstallKeys = @(
+			"HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall",
+			"HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall",
+			"HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall"
+		)
+		foreach ($UninstallKey in $UninstallKeys)
+		{
+			$PhotosUninstallString = (Get-ItemProperty -Path "$UninstallKey\ODPhotosOneDriveSetup.exe" -ErrorAction Ignore).UninstallString
+			if ($PhotosUninstallString -and (-not (Test-Path -Path "$UninstallKey\OneDriveSetup.exe")))
+			{
+				[string[]]$PhotosSetup = ($PhotosUninstallString -replace("\s*/", ",/")).Split(",").Trim()
+				if (Test-Path -Path ($PhotosSetup[0] -replace '"', ""))
+				{
+					Start-Process -FilePath $PhotosSetup[0] -ArgumentList ($PhotosSetup | Select-Object -Skip 1) -Wait
+				}
+			}
+
+			foreach ($Record in @("OneDriveSetup.exe", "ODPhotosOneDriveSetup.exe"))
+			{
+				$RecordUninstallString = (Get-ItemProperty -Path "$UninstallKey\$Record" -ErrorAction Ignore).UninstallString
+				if ($RecordUninstallString -and (-not (Test-Path -Path (($RecordUninstallString -replace("\s*/", ",/")).Split(",")[0].Trim() -replace '"', ""))))
+				{
+					Remove-Item -Path "$UninstallKey\$Record" -Recurse -Force -ErrorAction Ignore
+				}
+			}
+		}
+	}
+
 	switch ($PSCmdlet.ParameterSetName)
 	{
 		"Uninstall"
@@ -3955,11 +3988,25 @@ function OneDrive
 			Write-Verbose -Message ($Localization.UninstallingApplication -f "OneDrive") -Verbose
 			Write-Information -MessageData "" -InformationAction Continue
 
-			Stop-Process -Name OneDrive, OneDriveSetup, FileCoAuth -Force -ErrorAction Ignore
+			# OneDrive.Sync.Service and OneDriveUpdaterService belong to OneDrive installed for all users
+			Stop-Process -Name OneDrive, OneDriveSetup, FileCoAuth, OneDrive.Sync.Service, OneDriveUpdaterService -Force -ErrorAction Ignore
 
 			# Getting link to the OneDriveSetup.exe and its argument(s)
 			[string[]]$OneDriveSetup = ($UninstallString -replace("\s*/", ",/")).Split(",").Trim()
-			Start-Process -FilePath $OneDriveSetup[0] -ArgumentList ($OneDriveSetup | Select-Object -Skip 1) -Wait
+			# A photos app left by another OneDrive, the one for all users, makes the uninstaller of OneDrive of the current user do nothing
+			& $UninstallOrphanedPhotos
+
+			# The uninstaller is gone if the files of OneDrive were removed by hand
+			if (Test-Path -Path ($OneDriveSetup[0] -replace '"', ""))
+			{
+				Start-Process -FilePath $OneDriveSetup[0] -ArgumentList ($OneDriveSetup | Select-Object -Skip 1) -Wait
+			}
+
+			# The photos app of the OneDrive that has just been uninstalled
+			& $UninstallOrphanedPhotos
+
+			# The sync service may be started again while the uninstallers work, and a running one holds the files of the OneDrive folder
+			Stop-Process -Name OneDrive.Sync.Service, OneDriveUpdaterService -Force -ErrorAction Ignore
 
 			# Getting OneDrive folder path
 			$OneDriveFolder = (Split-Path -Path (Split-Path -Path $OneDriveSetup[0] -Parent)) -replace '"', ""
@@ -4017,10 +4064,10 @@ function OneDrive
 
 			Remove-ItemProperty -Path HKCU:\Environment -Name OneDrive, OneDriveConsumer -Force -ErrorAction Ignore
 			Unregister-ScheduledTask -TaskName *OneDrive* -Confirm:$false -ErrorAction Ignore
+			# "$env:LOCALAPPDATA\Microsoft\OneAuth" is not removed: it keeps the sign-in of the other Microsoft apps too, and the uninstaller of OneDrive leaves it
 			$Path = @(
 				"$env:LOCALAPPDATA\OneDrive",
 				"$env:LOCALAPPDATA\Microsoft\OneDrive",
-				"$env:LOCALAPPDATA\Microsoft\OneAuth",
 				"$env:APPDATA\Microsoft\Windows\Start Menu\Programs\OneDrive.lnk",
 				"$env:ProgramData\Microsoft OneDrive",
 				"$env:ProgramFiles\Microsoft OneDrive",
@@ -4028,6 +4075,31 @@ function OneDrive
 				"HKCU:\Software\Microsoft\OneDrive"
 			)
 			Remove-Item -Path $Path -Recurse -Force -ErrorAction Ignore
+
+			# The records of OneDrive whose files have just been removed
+			& $UninstallOrphanedPhotos
+
+			# What may be left of OneDrive installed for all users: the updater service and the version of OneDrive in the registry.
+			# The installer that comes with Windows reads that version, says that a newer OneDrive is installed, and installs nothing.
+			# Nothing is removed if another OneDrive is still installed: the one for all users, after the one of the current user was removed
+			if (-not (Get-Package -Name "Microsoft OneDrive" -ProviderName Programs -Force -ErrorAction Ignore))
+			{
+				if (Get-Service -Name "OneDrive Updater Service" -ErrorAction Ignore)
+				{
+					Start-Process -FilePath "$env:SystemRoot\System32\sc.exe" -ArgumentList "delete `"OneDrive Updater Service`"" -WindowStyle Hidden -Wait
+				}
+				Remove-Item -Path HKLM:\SOFTWARE\Microsoft\OneDrive, HKLM:\SOFTWARE\WOW6432Node\Microsoft\OneDrive -Recurse -Force -ErrorAction Ignore
+			}
+
+			# A new user gets OneDrive at the first sign-in: Windows runs its installer from the "Run" key of the default profile.
+			# Without this an uninstalled OneDrive comes back with every new account
+			$DefaultProfile = Get-ItemPropertyValue -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList" -Name Default
+			$Process = Start-Process -FilePath "$env:SystemRoot\System32\reg.exe" -ArgumentList "load HKU\Sophia_DefaultProfile `"$DefaultProfile\NTUSER.DAT`"" -WindowStyle Hidden -Wait -PassThru
+			if ($Process.ExitCode -eq 0)
+			{
+				Start-Process -FilePath "$env:SystemRoot\System32\reg.exe" -ArgumentList "delete HKU\Sophia_DefaultProfile\Software\Microsoft\Windows\CurrentVersion\Run /v OneDriveSetup /f" -WindowStyle Hidden -Wait
+				Start-Process -FilePath "$env:SystemRoot\System32\reg.exe" -ArgumentList "unload HKU\Sophia_DefaultProfile" -WindowStyle Hidden -Wait
+			}
 		}
 		"Install"
 		{
@@ -4045,16 +4117,37 @@ function OneDrive
 			Write-Verbose -Message ($Localization.InstallingApplication -f "OneDrive") -Verbose
 			Write-Information -MessageData "" -InformationAction Continue
 
+			# OneDrive removed by its own uninstaller, from the Windows settings for example, leaves its photos app,
+			# and with it the files, the services and the version of OneDrive in the registry.
+			# The installer reads that version, says that a newer OneDrive is installed, and installs nothing
+			& $UninstallOrphanedPhotos
+			Stop-Process -Name OneDrive.Sync.Service, OneDriveUpdaterService -Force -ErrorAction Ignore
+			if (Get-Service -Name "OneDrive Updater Service" -ErrorAction Ignore)
+			{
+				Start-Process -FilePath "$env:SystemRoot\System32\sc.exe" -ArgumentList "delete `"OneDrive Updater Service`"" -WindowStyle Hidden -Wait
+			}
+			Unregister-ScheduledTask -TaskName *OneDrive* -Confirm:$false -ErrorAction Ignore
+			Get-ChildItem -Path "$env:ProgramFiles\Microsoft OneDrive\*\FileSyncShell64.dll" -Force -ErrorAction Ignore | ForEach-Object -Process {
+				Start-Process -FilePath "$env:SystemRoot\System32\regsvr32.exe" -ArgumentList "/u /s `"$($_.FullName)`"" -Wait
+			}
+			# File Explorer holds the library of the removed OneDrive until it is restarted, so that one file stays. It does not stop the installer
+			Remove-Item -Path "$env:ProgramFiles\Microsoft OneDrive", HKLM:\SOFTWARE\Microsoft\OneDrive, HKLM:\SOFTWARE\WOW6432Node\Microsoft\OneDrive, HKCU:\Software\Microsoft\OneDrive -Recurse -Force -ErrorAction Ignore
+
 			if (Test-Path -Path $env:SystemRoot\System32\OneDriveSetup.exe)
 			{
 				if ($AllUsers)
 				{
 					# Install OneDrive for all users to %ProgramFiles%
-					Start-Process -FilePath "$env:SystemRoot\System32\OneDriveSetup.exe" -ArgumentList "/allusers" -Wait
+					# "-Wait" waits for the processes the installer starts too, and OneDrive that it starts keeps running
+					$Process = Start-Process -FilePath "$env:SystemRoot\System32\OneDriveSetup.exe" -ArgumentList "/allusers" -PassThru
+					$Process.WaitForExit()
 				}
 				else
 				{
-					Start-Process -FilePath "$env:SystemRoot\System32\OneDriveSetup.exe" -Wait
+					# Without an argument the installer installs OneDrive for all users as soon as it has administrator rights, and the script always has them.
+					# "/thfirstsetup" is what Windows runs the installer with at the first sign-in of a user: OneDrive is installed for that user only
+					$Process = Start-Process -FilePath "$env:SystemRoot\System32\OneDriveSetup.exe" -ArgumentList "/thfirstsetup" -PassThru
+					$Process.WaitForExit()
 				}
 			}
 			else
@@ -4069,7 +4162,16 @@ function OneDrive
 						ConnectionTimeoutSeconds = 5
 						Verbose                  = $true
 					}
-					$OneDriveURL = (Invoke-RestMethod @Parameters).root.update.amd64binary.url | Select-Object -Index 1
+					# The feed lists the build for everyone and newer builds that are offered to a part of the users only: "throttle" is that part in percent.
+					# The build for everyone is taken, OneDrive updates itself afterwards
+					$OneDriveUpdates = (Invoke-RestMethod @Parameters).root.update
+					$OneDriveUpdate = $OneDriveUpdates | Where-Object -FilterScript {$_.throttle -eq "100"} | Select-Object -First 1
+					if (-not $OneDriveUpdate)
+					{
+						$OneDriveUpdate = $OneDriveUpdates | Select-Object -First 1
+					}
+					$OneDriveBinary = $OneDriveUpdate.amd64binary
+					$OneDriveURL = $OneDriveBinary.url
 
 					$DownloadsFolder = Get-ItemPropertyValue -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders" -Name "{374DE290-123F-4565-9164-39C4925E467B}"
 					$Parameters = @{
@@ -4081,14 +4183,29 @@ function OneDrive
 					}
 					Invoke-WebRequest @Parameters
 
+					# The feed tells the SHA-256 hash of the installer. The installer is run with administrator rights, so a file that differs is not run
+					if ($OneDriveBinary.sha256hash)
+					{
+						$OneDriveHash = [System.BitConverter]::ToString([System.Convert]::FromBase64String($OneDriveBinary.sha256hash)).Replace("-", "")
+						if ((Get-FileHash -Path "$DownloadsFolder\OneDriveSetup.exe" -Algorithm SHA256).Hash -ne $OneDriveHash)
+						{
+							Remove-Item -Path "$DownloadsFolder\OneDriveSetup.exe" -Force
+							throw [System.Net.WebException]::new("The hash of the downloaded OneDriveSetup.exe differs from the one in the feed")
+						}
+					}
+
 					if ($AllUsers)
 					{
 						# Install OneDrive for all users to %ProgramFiles%
-						Start-Process -FilePath "$DownloadsFolder\OneDriveSetup.exe" -ArgumentList "/allusers" -Wait
+						$Process = Start-Process -FilePath "$DownloadsFolder\OneDriveSetup.exe" -ArgumentList "/allusers" -PassThru
+						$Process.WaitForExit()
 					}
 					else
 					{
-						Start-Process -FilePath "$DownloadsFolder\OneDriveSetup.exe" -Wait
+						# Without an argument the installer installs OneDrive for all users as soon as it has administrator rights, and the script always has them.
+						# "/thfirstsetup" is what Windows runs the installer with at the first sign-in of a user: OneDrive is installed for that user only
+						$Process = Start-Process -FilePath "$DownloadsFolder\OneDriveSetup.exe" -ArgumentList "/thfirstsetup" -PassThru
+						$Process.WaitForExit()
 					}
 
 					Start-Sleep -Seconds 3
@@ -4106,8 +4223,26 @@ function OneDrive
 				}
 			}
 
-			# Save screenshots in the Pictures folder when pressing Windows+PrtScr or using Windows+Shift+S
-			Remove-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders" -Name "{B7BEDE81-DF94-4682-A7D8-57A52620B86F}" -Force -ErrorAction Ignore
+			# OneDrive that backs up the pictures keeps the screenshots (Windows+PrtScr, Windows+Shift+S) in its own folder, and that location outlives OneDrive.
+			# A location the user has chosen is left alone
+			$Screenshots = (Get-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders" -Name "{B7BEDE81-DF94-4682-A7D8-57A52620B86F}" -ErrorAction Ignore)."{B7BEDE81-DF94-4682-A7D8-57A52620B86F}"
+			if ($Screenshots -match "\\OneDrive")
+			{
+				Remove-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders" -Name "{B7BEDE81-DF94-4682-A7D8-57A52620B86F}" -Force -ErrorAction Ignore
+			}
+
+			# A new user gets OneDrive at the first sign-in: Windows runs its installer from the "Run" key of the default profile.
+			# Uninstalling OneDrive removes that record, so it is put back
+			if (Test-Path -Path $env:SystemRoot\System32\OneDriveSetup.exe)
+			{
+				$DefaultProfile = Get-ItemPropertyValue -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList" -Name Default
+				$Process = Start-Process -FilePath "$env:SystemRoot\System32\reg.exe" -ArgumentList "load HKU\Sophia_DefaultProfile `"$DefaultProfile\NTUSER.DAT`"" -WindowStyle Hidden -Wait -PassThru
+				if ($Process.ExitCode -eq 0)
+				{
+					Start-Process -FilePath "$env:SystemRoot\System32\reg.exe" -ArgumentList "add HKU\Sophia_DefaultProfile\Software\Microsoft\Windows\CurrentVersion\Run /v OneDriveSetup /t REG_SZ /d `"$env:SystemRoot\System32\OneDriveSetup.exe /thfirstsetup`" /f" -WindowStyle Hidden -Wait
+					Start-Process -FilePath "$env:SystemRoot\System32\reg.exe" -ArgumentList "unload HKU\Sophia_DefaultProfile" -WindowStyle Hidden -Wait
+				}
+			}
 
 			Get-ScheduledTask -TaskName "OneDrive* Update*" -ErrorAction Ignore | Enable-ScheduledTask | Start-ScheduledTask
 		}
@@ -7520,10 +7655,10 @@ function RegistryBackup
 	AI features of Windows and its apps
 
 	.PARAMETER Disable
-	Remove Recall and disable Click to Do, and the AI features of Notepad, Microsoft 365 apps and Microsoft Edge if they are installed
+	Disable Recall, Click to Do, and the AI features of Notepad, Paint, Microsoft 365 apps and Microsoft Edge if they are installed
 
 	.PARAMETER Enable
-	Restore Recall and the default state of the AI features of Windows and its apps
+	Enable Recall and restore the default state of the AI features of Windows and its apps
 
 	.EXAMPLE
 	WindowsAI -Disable
@@ -7533,6 +7668,12 @@ function RegistryBackup
 
 	.NOTES
 	Click to Do needs a built-in AI accelerator (NPU)
+
+	.NOTES
+	Paint: Image Creator, Cocreator and generative fill are turned off. Microsoft gives no policy for generative erase and background removal, so they and the Copilot button stay
+
+	.NOTES
+	Paint shows Image Creator only in the regions where Microsoft offers it. Cocreator and generative fill need a built-in AI accelerator (NPU)
 
 	.NOTES
 	Microsoft 365 apps: "Experiences that analyze your content" are turned off as a whole, so Designer, Editor suggestions, Translator and dictation are turned off too
@@ -7617,6 +7758,22 @@ function WindowsAI
 				}
 			}
 
+			# Image Creator, Cocreator and generative fill in Paint. Paint reads the policies when it starts
+			# Microsoft gives no policy for generative erase and background removal, so they and the Copilot button stay
+			if (Get-AppxPackage -Name Microsoft.Paint -AllUsers)
+			{
+				if (-not (Test-Path -Path HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint))
+				{
+					New-Item -Path HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint -Force
+				}
+
+				foreach ($Name in @("DisableImageCreator", "DisableCocreator", "DisableGenerativeFill"))
+				{
+					New-ItemProperty -Path HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint -Name $Name -PropertyType DWord -Value 1 -Force
+					Add-Policy -Scope Computer -Path SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint -Name $Name -Type DWORD -Value 1
+				}
+			}
+
 			# Copilot in the apps of a Microsoft 365 subscription. Office 2021 and 2024 have no Copilot, so their Click-to-Run IDs do not start with "O365".
 			# Microsoft documents no policy for Copilot itself. Copilot is one of the "experiences that analyze your content", and this policy turns them all off,
 			# so Designer, Editor suggestions, Translator and dictation are turned off too. The policy applies to the current user
@@ -7690,6 +7847,14 @@ function WindowsAI
 			# Copilot in Notepad
 			Remove-ItemProperty -Path HKLM:\SOFTWARE\Policies\WindowsNotepad -Name DisableAIFeatures -Force -ErrorAction Ignore
 			Remove-Policy -Scope Computer -Path SOFTWARE\Policies\WindowsNotepad -Name DisableAIFeatures
+
+			# Image Creator, Cocreator and generative fill in Paint
+			$PaintPolicies = @("DisableImageCreator", "DisableCocreator", "DisableGenerativeFill")
+			Remove-ItemProperty -Path HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint -Name $PaintPolicies -Force -ErrorAction Ignore
+			foreach ($Name in $PaintPolicies)
+			{
+				Remove-Policy -Scope Computer -Path SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint -Name $Name
+			}
 
 			# Copilot and the other experiences that analyze your content in Microsoft 365 apps
 			Remove-ItemProperty -Path HKCU:\Software\Policies\Microsoft\Office\16.0\Common\Privacy -Name UserContentDisabled -Force -ErrorAction Ignore

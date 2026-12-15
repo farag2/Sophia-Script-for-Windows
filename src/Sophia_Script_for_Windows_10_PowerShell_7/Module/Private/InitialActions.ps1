@@ -479,8 +479,9 @@ function InitialActions
 	}
 	catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException]
 	{
+		# 19045.6456 (KB5066791, October 14, 2025) is the last build released before ESU
 		# https://learn.microsoft.com/en-us/windows/release-health/release-information
-		$LatestSupportedMinorBuild = 7846
+		$LatestSupportedMinorBuild = 6456
 
 		Write-Warning -Message ($Localization.NoConnectionEstablished -f "$($Parameters.Uri)")
 		Write-Error -Message ($Localization.NoConnectionEstablished -f "$($Parameters.Uri)") -ErrorAction SilentlyContinue
@@ -518,19 +519,24 @@ function InitialActions
 		exit
 	}
 
-	# Offer ESU if the latest Windows 10 build is installed
+	# Offer ESU if no ESU update is installed and the consumer ESU program has not ended yet
+	# 19045.6575 (KB5068781, November 11, 2025) is the first ESU build. Without ESU a PC stays on 19045.6456 (KB5066791) or 19045.6466 (KB5071959, out-of-band)
+	# https://learn.microsoft.com/windows/release-health/release-information
+	# The consumer ESU program ends on October 12, 2027. The page gives no time, so the end of that day in Pacific Time is used (October 13, 2027 07:00 UTC)
+	# https://www.microsoft.com/windows/extended-security-updates
 	# https://learn.microsoft.com/lifecycle/faq/extended-security-updates
-	if ((Get-ItemPropertyValue -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion" -Name UBR) -eq $LatestSupportedMinorBuild)
+	if (
+		($UBR -lt 6575) -and
+		([datetime]::UtcNow -lt (New-Object -TypeName DateTime -ArgumentList 2027, 10, 13, 7, 0, 0))
+	)
 	{
 		Clear-Host
 
 		Write-Information -MessageData "" -InformationAction Continue
-		Write-Warning -Message $Localization.ESUProgramEnrollment
+		Write-Warning -Message ($Localization.ESUProgramEnrollment -f "Windows 10", 2027)
 		Write-Information -MessageData "" -InformationAction Continue
 		Write-Verbose -Message "https://support.microsoft.com/windows/windows-10-support-has-ended-on-october-14-2025-2ca8b313-1946-43d3-b55c-2b95b107f281" -Verbose
-		Write-Verbose -Message "https://learn.microsoft.com/lifecycle/faq/extended-security-updates" -Verbose
-		Write-Information -MessageData "" -InformationAction Continue
-		Write-Verbose -Message "https://github.com/abbodi1406/ConsumerESU" -Verbose
+		Write-Verbose -Message "https://www.microsoft.com/windows/extended-security-updates" -Verbose
 
 		do
 		{
@@ -540,7 +546,7 @@ function InitialActions
 			{
 				$Yes
 				{
-					Start-Process -FilePath "https://github.com/abbodi1406/ConsumerESU"
+					Start-Process -FilePath "https://www.microsoft.com/windows/extended-security-updates"
 				}
 				$No
 				{

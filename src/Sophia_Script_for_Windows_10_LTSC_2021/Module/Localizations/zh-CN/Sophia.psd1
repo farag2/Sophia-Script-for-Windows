@@ -18,6 +18,7 @@ RebootPendingComponents                   = Windows 正在等待重启以完成 
 SystemDriveEncryptedBitLockerDisabled     = 系统盘已加密，尽管 BitLocker 已关闭。是否要解密您的驱动器？解密将在后台进行，无论您如何选择，脚本都会继续运行。
 WrongSophiaScriptVersion                  = 脚本仅支持 Windows 10 Enterprise LTSC 2021。您正在使用 {0} {1}。请运行与您的 Windows 版本相匹配的脚本版本。
 UpdateWindowsBuild                        = 该脚本支持 Windows 10 Enterprise LTSC 2021 {0}.{1} 及更高版本。您当前使用的系统是 {2} {3} {4}.{5}。Windows 更新已打开：请安装更新，重启电脑，然后重新运行脚本。
+ESUProgramEnrollment                      = {0} 已停止支持。您的电脑可能会受到恶意软件、木马和零日漏洞的威胁。您是否希望注册"扩展安全更新 (ESU)"计划，继续接收更新直至 {1} 年？
 AskQuestion                               = 如有疑问，请在 GitHub 上提交一个 issue，或向社区咨询。
 CheckSophiaScriptPreset                   = 在运行 Sophia Script for Windows 之前，您是否已自定义 "{0}" 预设文件中的每个函数？
 ReinstallWindows                          = 脚本无法在已损坏的 Windows 上运行。请使用 Microsoft 原版映像重新安装 Windows，然后重新运行脚本。

@@ -18,6 +18,7 @@ RebootPendingComponents                   = O Windows está aguardando uma reini
 SystemDriveEncryptedBitLockerDisabled     = A unidade do sistema está criptografada, embora o BitLocker esteja desativado. Deseja descriptografar sua unidade? A descriptografia é executada em segundo plano, e o script continua seja qual for a sua resposta.
 WrongSophiaScriptVersion                  = O script é compatível apenas com o Windows 10 Enterprise LTSC 2021. Você está usando o {0} {1}. Execute a versão do script correspondente à sua edição do Windows.
 UpdateWindowsBuild                        = O script é compatível com o Windows 10 Enterprise LTSC 2021 {0}.{1} e versões posteriores. Você está usando o {2} {3} {4}.{5}. O Windows Update foi aberto: instale as atualizações, reinicie o computador e execute o script novamente.
+ESUProgramEnrollment                      = O {0} chegou ao fim do suporte. Seu PC pode estar vulnerável a softwares maliciosos, trojans e vulnerabilidades de dia zero. Deseja se inscrever no programa de Atualizações de Segurança Estendidas (ESU) para receber atualizações até {1}?
 AskQuestion                               = Caso tenha alguma dúvida, abra uma issue no GitHub ou pergunte à comunidade.
 CheckSophiaScriptPreset                   = Você personalizou todas as funções no arquivo de predefinição "{0}" antes de executar o Sophia Script for Windows?
 ReinstallWindows                          = O script não funciona em um Windows danificado. Reinstale o Windows a partir de uma imagem original da Microsoft e execute o script novamente.

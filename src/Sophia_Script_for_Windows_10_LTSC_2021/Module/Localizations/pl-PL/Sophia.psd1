@@ -18,6 +18,7 @@ RebootPendingComponents                   = System Windows czeka na ponowne uruc
 SystemDriveEncryptedBitLockerDisabled     = Dysk systemowy jest zaszyfrowany, mimo że funkcja BitLocker jest wyłączona. Czy chcesz odszyfrować dysk? Odszyfrowywanie odbywa się w tle, a skrypt będzie kontynuowany niezależnie od odpowiedzi.
 WrongSophiaScriptVersion                  = Skrypt obsługuje tylko system Windows 10 Enterprise LTSC 2021. Używasz systemu {0} {1}. Uruchom wersję skryptu odpowiadającą Twojej edycji systemu Windows.
 UpdateWindowsBuild                        = Skrypt obsługuje system Windows 10 Enterprise LTSC 2021 {0}.{1} i nowsze wersje. Używasz systemu {2} {3} {4}.{5}. Usługa Windows Update została otwarta: zainstaluj aktualizacje, uruchom ponownie komputer i uruchom skrypt ponownie.
+ESUProgramEnrollment                      = Wsparcie dla systemu {0} wygasło. Twój komputer może być narażony na ataki złośliwego oprogramowania, trojanów i luk typu zero-day. Czy chcesz zapisać się do programu Extended Security Updates (ESU), aby otrzymywać aktualizacje do {1} r.?
 AskQuestion                               = Jeśli masz jakieś pytanie, zgłoś issue na GitHubie lub zapytaj społeczność.
 CheckSophiaScriptPreset                   = Czy dostosowałeś wszystkie funkcje w pliku ustawień wstępnych "{0}" przed uruchomieniem Sophia Script for Windows?
 ReinstallWindows                          = Skrypt nie działa w uszkodzonym systemie Windows. Zainstaluj ponownie system Windows z oryginalnego obrazu firmy Microsoft, a następnie uruchom skrypt ponownie.
