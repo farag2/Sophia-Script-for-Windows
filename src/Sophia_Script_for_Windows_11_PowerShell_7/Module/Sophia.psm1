@@ -7724,6 +7724,9 @@ function RegistryBackup
 		}
 	}
 }
+#endregion System
+
+#region Windows AI
 
 <#
 	.SYNOPSIS
@@ -7955,7 +7958,7 @@ function WindowsAI
 		}
 	}
 }
-#endregion System
+#endregion Windows AI
 
 #region UWP apps
 

@@ -898,7 +898,9 @@ RegistryBackup -Enable
 # Do not back up the system registry to the %SystemRoot%\System32\config\RegBack folder (default value). Restart needed
 # Не создавать копии реестра при перезагрузке ПК (значение по умолчанию). Необходима перезагрузка
 # RegistryBackup -Disable
+#endregion System
 
+#region Windows AI
 # Disable Recall, Click to Do and the AI features of Notepad, Paint, Microsoft 365 apps and Microsoft Edge if they are installed
 # Отключить функции "Недавнее" (Recall) и "Действие щелчком" (Click to Do), а также ИИ-функции Блокнота, Paint, приложений Microsoft 365 и Microsoft Edge, если они установлены
 WindowsAI -Disable
@@ -906,7 +908,7 @@ WindowsAI -Disable
 # Enable Recall and the AI features of Windows and its apps (default value)
 # Включить функцию "Недавнее" (Recall) и ИИ-функции Windows и ее приложений (значение по умолчанию)
 # WindowsAI -Enable
-#endregion System
+#endregion Windows AI
 
 #region UWP apps
 # Uninstall UWP apps using a pop-up dialog box
