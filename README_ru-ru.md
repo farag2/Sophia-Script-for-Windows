@@ -164,14 +164,12 @@ href="https://trendshift.io/repositories/17603"><img src="https://trendshift.io/
 
 * [Ключевые возможности](#ключевые-возможности)
 * [Как скачать](#как-скачать)
-* [Политика подписи кода](CODE_SIGNING_POLICY.md)
 * [Как использовать](#как-использовать)
   * [Как выполнить конкретную функцию(и)](#как-выполнить-конкретную-функциюи)
 * [Системные требования](#системные-требования)
 * [Скриншоты](#скриншоты)
 * [Перевод](#перевод)
 * [Ссылки](#ссылки)
-* [Благодарности](#благодарности)
 * [SophiApp 2.0](#sophiapp-20-c--winui-3)
 
 ## Как скачать
@@ -472,12 +470,6 @@ Sophia -Functions Uninstall-UWPApps, "PinToStart -UnpinAll"
 * [My Digital Life](https://forums.mydigitallife.net/threads/powershell-windows-10-sophia-script.81675/)
 
 </details>
-
-## Благодарности
-
-Благодарим следующие организации за бесплатно предоставленные услуги:
-
-* [SignPath Foundation](https://signpath.org) & [SignPath.io](https://about.signpath.io) — сертификат для подписи кода
 
 ***
 

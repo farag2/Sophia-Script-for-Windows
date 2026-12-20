@@ -3,10 +3,10 @@
 	Sophia Script for Windows is the most advanced PowerShell module on GitHub for fine-tuning Windows
 
 	.VERSION
-	8.1.0
+	8.2.0
 
 	.DATE
-	31.10.2026
+	20.12.2026
 
 	.COPYRIGHT
 	(c) 2014—2026 Team Sophia

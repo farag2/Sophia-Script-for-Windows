@@ -3,10 +3,10 @@
 	Enable tab completion to invoke functions if you do not know their names
 
 	.VERSION
-	7.1.0
+	7.2.0
 
 	.DATE
-	31.10.2026
+	20.12.2026
 
 	.COPYRIGHT
 	(c) 2014—2026 Team Sophia

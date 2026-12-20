@@ -7,10 +7,10 @@
 	Private functions are dot-sourced inside InitialActions, so all of them have to be declared as Global
 
 	.VERSION
-	8.1.0
+	8.2.0
 
 	.DATE
-	31.10.2026
+	20.12.2026
 
 	.COPYRIGHT
 	(c) 2014—2026 Team Sophia
@@ -25,7 +25,7 @@ function InitialActions
 
 	Set-StrictMode -Version Latest
 
-	$Host.UI.RawUI.WindowTitle = "Sophia Script for Windows 11 LTSC 2024 v8.1.0 | Made with $([System.Char]::ConvertFromUtf32(0x1F497)) of Windows | $([System.Char]0x00A9) Team Sophia, 2014$([System.Char]0x2013)2026"
+	$Host.UI.RawUI.WindowTitle = "Sophia Script for Windows 11 LTSC 2024 v8.2.0 | Made with $([System.Char]::ConvertFromUtf32(0x1F497)) of Windows | $([System.Char]0x00A9) Team Sophia, 2014$([System.Char]0x2013)2026"
 
 	# Unblock all files in the script folder by removing the Zone.Identifier alternate data stream with a value of "3"
 	Get-ChildItem -Path $PSScriptRoot\..\..\ -File -Recurse -Force | Unblock-File
@@ -456,7 +456,7 @@ function InitialActions
 	catch [System.Net.WebException]
 	{
 		# https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information
-		$LatestSupportedMinorBuild = 9974
+		$LatestSupportedMinorBuild = 10248
 
 		Write-Warning -Message ($Localization.NoConnectionEstablished -f "$($Parameters.Uri)")
 		Write-Error -Message ($Localization.NoConnectionEstablished -f "$($Parameters.Uri)") -ErrorAction SilentlyContinue

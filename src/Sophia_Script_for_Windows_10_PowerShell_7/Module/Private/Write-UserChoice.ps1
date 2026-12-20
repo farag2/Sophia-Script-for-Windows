@@ -3,10 +3,10 @@
 	Write UserChoice registry keys with their hashes for Set-Association and Import-Associations functions
 
 	.VERSION
-	7.1.0
+	7.2.0
 
 	.DATE
-	31.10.2026
+	20.12.2026
 
 	.COPYRIGHT
 	(c) 2014—2026 Team Sophia
