@@ -5,6 +5,54 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 7.2.0 | 8.2.0 — 20.12.2026
+
+`SophiApp for Windows 2.0` is fully completed. I hope, that we will manage to show it as soon as we manage some legal issues.
+
+Readme more here: https://t.me/SophiaNews/5576 & https://github.com/farag2/SophiApp-for-Windows
+
+![image](https://raw.githubusercontent.com/farag2/SophiApp-for-Windows/refs/heads/main/img/Settings.png)
+
+* Code refactoring goes on
+* `LGPO.exe` is no longer needed: local Group Policy (`Registry.pol`) is now read and written with custom C# code
+* Added `MouseAcceleration` function to turn off or on mouse acceleration ("Enhance pointer precision")
+* Added `StartMobileDevice` function for Windows 11 to hide or show the mobile device on Start
+* Merged functions
+  * `WindowsFeatures` and `WindowsCapabilities` into `OptionalFeatures`: installed and missing features are displayed in the same window
+    * OptionalFeatures -Uninstall
+    * OptionalFeatures -Install
+  * `TailoredExperiences` into `AdvertisingID`
+  * `SearchHighlights` into `BingSearch`
+* `WindowsAI` improved: it now disables Recall, Click to Do, and the AI features of Notepad, Paint, Microsoft 365 apps and Microsoft Edge
+* `Set-Association` and `Import-Associations` re-written: all `UserChoice` keys are written by a single launch, so hundreds of associations take seconds, not minutes
+* `NetworkAdaptersSavePower` fixed and updated
+  * Only physical network adapters that are currently connected are processed
+  * The function waits until the adapters restart and Internet access is restored, and reconnects to the Wi-Fi network
+* `OneDrive` fixed
+  * `OneDrive -Uninstall` also removes the OneDrive photos app, leftover services and uninstall records, and OneDrive no longer comes back for new users
+  * `OneDrive -Install` installs OneDrive for the current user only, as Windows does at the first sign-in
+* `DNSoverHTTPS`
+  * `DNSoverHTTPS -ComssOne` removed
+  * If the chosen DNS-over-HTTPS server isn't responding, the default DNS servers are restored
+* `Install-DotNetRuntimes`: .NET 8 and .NET 9 removed, .NET 11 added
+  * Install-DotNetRuntimes -Runtimes NET10, NET11
+* `RecommendedTroubleshooting` now tells which other functions' settings it changed
+* Fixed `Show-Menu`: the selection no longer jumps by itself when keys were pressed beforehand or an arrow key is held
+* Fixed the pending reboot check: it now names the reason, Windows Update or Windows components
+* Windows 10
+  * The ESU notification is shown only if no ESU update is installed and until the consumer ESU program ends on October 12, 2027
+  * The link to the third-party `ConsumerESU` tool removed
+  * Added the ESU notification for Windows 10 Enterprise LTSC 2021: it will be shown after the end of support on January 12, 2027. Windows 10 IoT Enterprise LTSC 2021 is supported until January 13, 2032, so it is skipped
+* Functions sequence in the preset file edited: `WSL` and `Windows AI` got their own regions, and "Restart needed" notes were added
+* `Download_Sophia.ps1` and `Download_Latest_Sophia.ps1` now download only the needed edition folder (about 0.6 MB instead of about 12 MB), all files at the same time
+* WinGet
+  * The SFX archive replaced with a launcher written in C#
+  * The launcher now extracts the archive to the desktop instead of the Downloads folder
+* Module manifest moved from `Module\Manifest` to `Module`
+* Fixed bugs, typos, and minor fixes
+* Update localizations
+* Update Readmes
+
 ## 7.1.0 | 8.1.0 — 31.10.2026
 
 * Code refactoring goes on
