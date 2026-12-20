@@ -1,6 +1,6 @@
 # Build Sophia.Script.for.Windows.11.v*_WinGet.exe for WinGet
 # The EXE is compiled from Scripts\Building\Launcher\SophiaLauncher.cs and contains the src\Sophia_Script_for_Windows_11 folder as an embedded ZIP archive
-# It extracts the archive to the Downloads folder and opens the extracted folder
+# It extracts the archive to the desktop and opens the extracted folder
 
 # Sophia.yml calls the script twice, and SignPath signs the launcher between the calls
 # . "Scripts\Building\WinGet_Launcher.ps1"         builds the unsigned launcher

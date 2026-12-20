@@ -314,13 +314,13 @@ choco uninstall sophia --force --yes
 
 ### WinGet
 
-Завантажте та розпакуйте в папку Завантаження останню версію `Sophia Script for Windows` для Windows 11 і PowerShell 5.1 (`sophiascript.exe`).
+Завантажте та розпакуйте на робочий стіл останню версію `Sophia Script for Windows` для Windows 11 і PowerShell 5.1 (`sophiascript.exe`).
 
 ```powershell
-$DownloadsFolder = Get-ItemPropertyValue -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders" -Name "{374DE290-123F-4565-9164-39C4925E467B}"
-winget install --id TeamSophia.SophiaScript --location $DownloadsFolder --accept-source-agreements --force
+$Desktop = [System.Environment]::GetFolderPath('Desktop')
+winget install --id TeamSophia.SophiaScript --location $Desktop --accept-source-agreements --force
 
-& "$DownloadsFolder\sophiascript.exe"; Start-Sleep -Seconds 3; Remove-Item -Path "$DownloadsFolder\sophiascript.exe" -Force
+& "$Desktop\sophiascript.exe"; Start-Sleep -Seconds 3; Remove-Item -Path "$Desktop\sophiascript.exe" -Force
 ```
 
 ```powershell
