@@ -31,6 +31,8 @@ $Archives = [ordered]@{
 	"Sophia_Script_Windows_11_LTSC_2024_PowerShell_7"   = "Sophia.Script.for.Windows.11.LTSC.2024.PowerShell.7.v$($JSON.Sophia_Script_Windows_11_LTSC_2024).zip"
 	"Sophia_Script_Windows_11_Arm_PowerShell_5_1"       = "Sophia.Script.for.Windows.11.Arm.v$($JSON.Sophia_Script_Windows_11).zip"
 	"Sophia_Script_Windows_11_Arm_PowerShell_7"         = "Sophia.Script.for.Windows.11.Arm.PowerShell.7.v$($JSON.Sophia_Script_Windows_11).zip"
+	# Built by Scripts\Building\WinGet_Launcher.ps1 and installed by the TeamSophia.SophiaScript package of WinGet
+	"Sophia_Script_Windows_11_WinGet"                   = "Sophia.Script.for.Windows.11.v$($JSON.Sophia_Script_Windows_11)_WinGet.exe"
 }
 
 $Hashes = [ordered]@{}
@@ -55,6 +57,7 @@ foreach ($Token in $Archives.Keys)
 	-replace "SHA256_Sophia_Script_Windows_11_Arm_PowerShell_7",         $Hashes.Sophia_Script_Windows_11_Arm_PowerShell_7 `
 	-replace "SHA256_Sophia_Script_Windows_11_LTSC_2024_PowerShell_5_1", $Hashes.Sophia_Script_Windows_11_LTSC_2024_PowerShell_5_1 `
 	-replace "SHA256_Sophia_Script_Windows_11_LTSC_2024_PowerShell_7",   $Hashes.Sophia_Script_Windows_11_LTSC_2024_PowerShell_7 `
+	-replace "SHA256_Sophia_Script_Windows_11_WinGet",                   $Hashes.Sophia_Script_Windows_11_WinGet `
 	-replace "NewVersion", $env:INPUT_TAG `
 	-replace "OldVersion", $OldTag `
 	-replace "Sophia_Script_Windows_10_PowerShell_5_1",           $JSON.Sophia_Script_Windows_10 `
@@ -66,7 +69,8 @@ foreach ($Token in $Archives.Keys)
 	-replace "Sophia_Script_Windows_11_Arm_PowerShell_5_1",       $JSON.Sophia_Script_Windows_11 `
 	-replace "Sophia_Script_Windows_11_Arm_PowerShell_7",         $JSON.Sophia_Script_Windows_11 `
 	-replace "Sophia_Script_Windows_11_LTSC_2024_PowerShell_5_1", $JSON.Sophia_Script_Windows_11_LTSC_2024 `
-	-replace "Sophia_Script_Windows_11_LTSC_2024_PowerShell_7",   $JSON.Sophia_Script_Windows_11_LTSC_2024
+	-replace "Sophia_Script_Windows_11_LTSC_2024_PowerShell_7",   $JSON.Sophia_Script_Windows_11_LTSC_2024 `
+	-replace "Sophia_Script_Windows_11_WinGet",                   $JSON.Sophia_Script_Windows_11
 } | Set-Content -Path ReleaseNotesTemplate.md -Encoding utf8 -Force
 
 # https://trstringer.com/github-actions-multiline-strings/

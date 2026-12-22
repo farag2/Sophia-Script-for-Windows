@@ -216,4 +216,24 @@ Diff from vOldVersion
       </a>
     </td>
   </tr>
+  <tr>
+    <td></td>
+    <td></td>
+    <td align="left">
+      <a href="https://github.com/farag2/Sophia-Script-for-Windows/releases/download/NewVersion/Sophia.Script.for.Windows.11.vSophia_Script_Windows_11_WinGet_WinGet.exe">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/WinGet.svg?label=Windows%2011&amp;variant=outline&amp;size=sm&amp;mode=dark">
+          <img src="https://shieldcn.dev/badge/WinGet.svg?label=Windows%2011&amp;variant=outline&amp;size=sm&amp;mode=light">
+        </picture>
+      </a>
+    </td>
+    <td align="left">
+      <a href="https://www.virustotal.com/gui/file/SHA256_Sophia_Script_Windows_11_WinGet">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/VirusTotal.svg?logo=virustotal&amp;variant=outline&amp;size=sm&amp;mode=dark">
+          <img src="https://shieldcn.dev/badge/VirusTotal.svg?logo=virustotal&amp;variant=outline&amp;size=sm&amp;mode=light">
+        </picture>
+      </a>
+    </td>
+  </tr>
 </table>
