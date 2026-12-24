@@ -3446,11 +3446,12 @@ function Install-Cursors
 				OutFile                  = "$env:SystemRoot\Cursors\w11-cursor-concept-free.zip"
 				UseBasicParsing          = $true
 				ConnectionTimeoutSeconds = 5
+				OperationTimeoutSeconds  = 90
 				Verbose                  = $true
 			}
 			Invoke-WebRequest @Parameters
 		}
-		catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException]
+		catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException], [System.AggregateException]
 		{
 			Write-Information -MessageData "" -InformationAction Continue
 			Write-Verbose -Message (($Localization.NoConnectionEstablished -f "$($Parameters.Uri)"), ($Localization.RestartFunction -f $MyInvocation.Line.Trim()) -join " ") -Verbose
@@ -3476,6 +3477,18 @@ function Install-Cursors
 
 			# Extract archive from "dark" or "light" folder only
 			& "$env:SystemRoot\System32\tar.exe" -xvf "$env:SystemRoot\Cursors\w11-cursor-concept-free.zip" -C "$env:SystemRoot\Cursors\$Folder" --strip-components=1 "$($Theme.ToLower())/"
+
+			# An archive that was not downloaded to the end is extracted only in part: the cursors are left as they are
+			if ($LASTEXITCODE -ne 0)
+			{
+				Remove-Item -Path "$env:SystemRoot\Cursors\w11-cursor-concept-free.zip" -Force -ErrorAction Ignore
+
+				Write-Information -MessageData "" -InformationAction Continue
+				Write-Verbose -Message (($Localization.NoConnectionEstablished -f "$($Parameters.Uri)"), ($Localization.RestartFunction -f $MyInvocation.Line.Trim()) -join " ") -Verbose
+				Write-Error -Message (($Localization.NoConnectionEstablished -f "$($Parameters.Uri)"), ($Localization.RestartFunction -f $MyInvocation.Line.Trim()) -join " ") -ErrorAction SilentlyContinue
+
+				return
+			}
 
 			New-ItemProperty -Path "HKCU:\Control Panel\Cursors" -Name "(default)" -PropertyType String -Value "$Folder by Jepri Creations" -Force
 			New-ItemProperty -Path "HKCU:\Control Panel\Cursors" -Name AppStarting -PropertyType ExpandString -Value "%SystemRoot%\Cursors\$Folder\appstarting.ani" -Force
@@ -4249,7 +4262,12 @@ function OneDrive
 			# Get the OneDrive user folder path and remove it if it doesn't contain any user files
 			if ($env:OneDrive -and (Test-Path -Path $env:OneDrive))
 			{
-				if (-not (Get-ChildItem -Path $env:OneDrive -ErrorAction Ignore))
+				# The files OneDrive keeps in the folder for itself do not count: the settings of the folder icon and its own mark. Both are hidden.
+				# Another hidden file or folder is the user's, and the folder is not removed with it
+				$UserFiles = Get-ChildItem -Path $env:OneDrive -Force -ErrorAction Ignore | Where-Object -FilterScript {
+					-not (($_.Attributes -band [System.IO.FileAttributes]::Hidden) -and (($_.Name -eq "desktop.ini") -or ($_.Name -like ".849C9593-D756-4E56-8D6E-42412F2A707B*")))
+				}
+				if (-not $UserFiles)
 				{
 					Remove-Item -Path $env:OneDrive -Recurse -Force -ErrorAction Ignore
 				}
@@ -4393,6 +4411,7 @@ function OneDrive
 						Uri                      = "https://g.live.com/1rewlive5skydrive/OneDriveProductionV2"
 						UseBasicParsing          = $true
 						ConnectionTimeoutSeconds = 5
+						OperationTimeoutSeconds  = 90
 						Verbose                  = $true
 					}
 					# The feed lists the build for everyone and newer builds that are offered to a part of the users only: "throttle" is that part in percent.
@@ -4412,6 +4431,7 @@ function OneDrive
 						OutFile                  = "$DownloadsFolder\OneDriveSetup.exe"
 						UseBasicParsing          = $true
 						ConnectionTimeoutSeconds = 5
+						OperationTimeoutSeconds  = 90
 						Verbose                  = $true
 					}
 					Invoke-WebRequest @Parameters
@@ -4423,7 +4443,7 @@ function OneDrive
 						if ((Get-FileHash -Path "$DownloadsFolder\OneDriveSetup.exe" -Algorithm SHA256).Hash -ne $OneDriveHash)
 						{
 							Remove-Item -Path "$DownloadsFolder\OneDriveSetup.exe" -Force
-							throw [System.Net.WebException]::new("The hash of the downloaded OneDriveSetup.exe differs from the one in the feed")
+							throw [System.Net.Http.HttpRequestException]::new("The hash of the downloaded OneDriveSetup.exe differs from the one in the feed")
 						}
 					}
 
@@ -4446,7 +4466,7 @@ function OneDrive
 					Get-Process -Name OneDriveSetup -ErrorAction Ignore | Stop-Process -Force
 					Remove-Item -Path "$DownloadsFolder\OneDriveSetup.exe" -Force
 				}
-				catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException]
+				catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException], [System.AggregateException]
 				{
 					Write-Information -MessageData "" -InformationAction Continue
 					Write-Verbose -Message (($Localization.NoConnectionEstablished -f "$($Parameters.Uri)"), ($Localization.RestartFunction -f $MyInvocation.Line.Trim()) -join " ") -Verbose
@@ -4507,11 +4527,12 @@ function Install-WSL
 			Uri                      = "https://raw.githubusercontent.com/microsoft/WSL/refs/heads/master/distributions/DistributionInfo.json"
 			UseBasicParsing          = $true
 			ConnectionTimeoutSeconds = 5
+			OperationTimeoutSeconds  = 90
 			Verbose                  = $true
 		}
 		$Distributions = Invoke-RestMethod @Parameters
 	}
-	catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException]
+	catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException], [System.AggregateException]
 	{
 		Write-Information -MessageData "" -InformationAction Continue
 		Write-Verbose -Message (($Localization.NoConnectionEstablished -f "$($Parameters.Uri)"), ($Localization.RestartFunction -f $MyInvocation.Line.Trim()) -join " ") -Verbose
@@ -4649,11 +4670,12 @@ function Install-VCRedist
 			Uri                      = "https://raw.githubusercontent.com/ScoopInstaller/Extras/refs/heads/master/bucket/vcredist2022.json"
 			UseBasicParsing          = $true
 			ConnectionTimeoutSeconds = 5
+			OperationTimeoutSeconds  = 90
 			Verbose                  = $true
 		}
 		$LatestVCRedistVersion = (Invoke-RestMethod @Parameters).version
 	}
-	catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException]
+	catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException], [System.AggregateException]
 	{
 		Write-Information -MessageData "" -InformationAction Continue
 		Write-Verbose -Message (($Localization.NoConnectionEstablished -f "$($Parameters.Uri)"), ($Localization.RestartFunction -f $MyInvocation.Line.Trim()) -join " ") -Verbose
@@ -4680,12 +4702,27 @@ function Install-VCRedist
 					OutFile                  = "$DownloadsFolder\vc_redist.$($Architecture).exe"
 					UseBasicParsing          = $true
 					ConnectionTimeoutSeconds = 5
+					OperationTimeoutSeconds  = 90
 					Verbose                  = $true
 				}
 				Invoke-WebRequest @Parameters
 			}
-			catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException]
+			catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException], [System.AggregateException]
 			{
+				Write-Information -MessageData "" -InformationAction Continue
+				Write-Verbose -Message (($Localization.NoConnectionEstablished -f "$($Parameters.Uri)"), ($Localization.RestartFunction -f $MyInvocation.Line.Trim()) -join " ") -Verbose
+				Write-Error -Message (($Localization.NoConnectionEstablished -f "$($Parameters.Uri)"), ($Localization.RestartFunction -f $MyInvocation.Line.Trim()) -join " ") -ErrorAction SilentlyContinue
+
+				return
+			}
+
+			# A download that broke off can leave a part of the file without any error, and the installer is run with administrator rights:
+			# it is run only if it has a valid signature of Microsoft
+			$Signature = Get-AuthenticodeSignature -FilePath "$DownloadsFolder\vc_redist.$($Architecture).exe" -ErrorAction Ignore
+			if ((-not $Signature) -or ($Signature.Status -ne "Valid") -or ($Signature.SignerCertificate.Subject -notmatch "O=Microsoft Corporation"))
+			{
+				Remove-Item -Path "$DownloadsFolder\vc_redist.$($Architecture).exe" -Force -ErrorAction Ignore
+
 				Write-Information -MessageData "" -InformationAction Continue
 				Write-Verbose -Message (($Localization.NoConnectionEstablished -f "$($Parameters.Uri)"), ($Localization.RestartFunction -f $MyInvocation.Line.Trim()) -join " ") -Verbose
 				Write-Error -Message (($Localization.NoConnectionEstablished -f "$($Parameters.Uri)"), ($Localization.RestartFunction -f $MyInvocation.Line.Trim()) -join " ") -ErrorAction SilentlyContinue
@@ -4773,11 +4810,12 @@ function Install-DotNetRuntimes
 				Uri                      = "https://builds.dotnet.microsoft.com/dotnet/release-metadata/releases-index.json"
 				UseBasicParsing          = $true
 				ConnectionTimeoutSeconds = 5
+				OperationTimeoutSeconds  = 90
 				Verbose                  = $true
 			}
 			$LatestNETVersion = ((Invoke-RestMethod @Parameters)."releases-index" | Where-Object -FilterScript {$_."channel-version" -eq $NET})."latest-release"
 		}
-		catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException]
+		catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException], [System.AggregateException]
 		{
 			Write-Information -MessageData "" -InformationAction Continue
 			Write-Verbose -Message (($Localization.NoConnectionEstablished -f $Parameters.Uri), ($Localization.RestartFunction -f $FunctionCall) -join " ") -Verbose
@@ -4797,12 +4835,27 @@ function Install-DotNetRuntimes
 					OutFile                  = "$DownloadsFolder\windowsdesktop-runtime-$LatestNETVersion-win-x64.exe"
 					UseBasicParsing          = $true
 					ConnectionTimeoutSeconds = 5
+					OperationTimeoutSeconds  = 90
 					Verbose                  = $true
 				}
 				Invoke-WebRequest @Parameters
 			}
-			catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException]
+			catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException], [System.AggregateException]
 			{
+				Write-Information -MessageData "" -InformationAction Continue
+				Write-Verbose -Message (($Localization.NoConnectionEstablished -f $Parameters.Uri), ($Localization.RestartFunction -f $FunctionCall) -join " ") -Verbose
+				Write-Error -Message (($Localization.NoConnectionEstablished -f $Parameters.Uri), ($Localization.RestartFunction -f $FunctionCall) -join " ") -ErrorAction SilentlyContinue
+
+				continue
+			}
+
+			# A download that broke off can leave a part of the file without any error, and the installer is run with administrator rights:
+			# it is run only if it has a valid signature of Microsoft
+			$Signature = Get-AuthenticodeSignature -FilePath "$DownloadsFolder\windowsdesktop-runtime-$LatestNETVersion-win-x64.exe" -ErrorAction Ignore
+			if ((-not $Signature) -or ($Signature.Status -ne "Valid") -or ($Signature.SignerCertificate.Subject -notmatch "O=Microsoft Corporation"))
+			{
+				Remove-Item -Path "$DownloadsFolder\windowsdesktop-runtime-$LatestNETVersion-win-x64.exe" -Force -ErrorAction Ignore
+
 				Write-Information -MessageData "" -InformationAction Continue
 				Write-Verbose -Message (($Localization.NoConnectionEstablished -f $Parameters.Uri), ($Localization.RestartFunction -f $FunctionCall) -join " ") -Verbose
 				Write-Error -Message (($Localization.NoConnectionEstablished -f $Parameters.Uri), ($Localization.RestartFunction -f $FunctionCall) -join " ") -ErrorAction SilentlyContinue
@@ -5460,6 +5513,7 @@ function OptionalFeatures
 			Method                   = "Head"
 			UseBasicParsing          = $true
 			ConnectionTimeoutSeconds = 5
+			OperationTimeoutSeconds  = 90
 			Verbose                  = $true
 		}
 		try
@@ -6006,22 +6060,6 @@ function NetworkAdaptersSavePower
 		$Enable
 	)
 
-	# Turn on desktop apps access to location
-	# "netsh wlan" requires location permission to get the connected Wi-Fi network SSID
-	New-ItemProperty -Path HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location -Name Value -PropertyType String -Value Allow -Force
-	New-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location -Name Value -PropertyType String -Value Allow -Force
-	if (-not (Test-Path -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location\NonPackaged))
-	{
-		New-Item -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location\NonPackaged -Force
-	}
-	New-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location\NonPackaged -Name Value -PropertyType String -Value Allow -Force
-
-	# Remove all policies in order to make changes visible in UI
-	Remove-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors -Name DisableLocation -Force -ErrorAction Ignore
-	Remove-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy -Name LetAppsAccessLocation -Force -ErrorAction Ignore
-	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors -Name DisableLocation
-	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\AppPrivacy -Name LetAppsAccessLocation
-
 	# Check whether adapters have AllowComputerToTurnOffDevice property to manage
 	# All physical adapters are taken: the setting of an adapter that is not connected can be changed too
 	$PhysicalAdapters = Get-NetAdapter -Physical
@@ -6048,6 +6086,22 @@ function NetworkAdaptersSavePower
 	# Check whether PC is currently connected to a Wi-Fi network
 	if ($WiFiAdapters.Count -gt 0)
 	{
+		# Turn on desktop apps access to location
+		# "netsh wlan" requires location permission to get the connected Wi-Fi network SSID
+		New-ItemProperty -Path HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location -Name Value -PropertyType String -Value Allow -Force
+		New-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location -Name Value -PropertyType String -Value Allow -Force
+		if (-not (Test-Path -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location\NonPackaged))
+		{
+			New-Item -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location\NonPackaged -Force
+		}
+		New-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location\NonPackaged -Name Value -PropertyType String -Value Allow -Force
+
+		# Remove all policies in order to make changes visible in UI
+		Remove-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors -Name DisableLocation -Force -ErrorAction Ignore
+		Remove-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy -Name LetAppsAccessLocation -Force -ErrorAction Ignore
+		Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors -Name DisableLocation
+		Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\AppPrivacy -Name LetAppsAccessLocation
+
 		# Get currently connected Wi-Fi network SSID
 		# Get the whole output first: Select-Object -First 1 in the same pipeline would terminate netsh
 		$WLAN = & "$env:SystemRoot\System32\netsh.exe" wlan show interfaces
@@ -6992,15 +7046,23 @@ function StickyShift
 		$Enable
 	)
 
+	# Only the bit of the shortcut (4) is changed: the other bits are Sticky Keys itself and its options
+	# A clean Windows has 510, which is taken when the value is missing or is not a number
+	$Flags = 0
+	if (-not [int]::TryParse([Microsoft.Win32.Registry]::GetValue("HKEY_CURRENT_USER\Control Panel\Accessibility\StickyKeys", "Flags", $null), [ref]$Flags))
+	{
+		$Flags = 510
+	}
+
 	switch ($PSCmdlet.ParameterSetName)
 	{
 		"Disable"
 		{
-			New-ItemProperty -Path "HKCU:\Control Panel\Accessibility\StickyKeys" -Name Flags -PropertyType String -Value 506 -Force
+			New-ItemProperty -Path "HKCU:\Control Panel\Accessibility\StickyKeys" -Name Flags -PropertyType String -Value ($Flags -band -bnot 4) -Force
 		}
 		"Enable"
 		{
-			New-ItemProperty -Path "HKCU:\Control Panel\Accessibility\StickyKeys" -Name Flags -PropertyType String -Value 510 -Force
+			New-ItemProperty -Path "HKCU:\Control Panel\Accessibility\StickyKeys" -Name Flags -PropertyType String -Value ($Flags -bor 4) -Force
 		}
 	}
 }
@@ -8217,11 +8279,12 @@ function Install-HEVC
 			Uri                      = "https://raw.githubusercontent.com/farag2/Sophia-Script-for-Windows/refs/heads/main/HEVC/HEVC_version.txt"
 			UseBasicParsing          = $true
 			ConnectionTimeoutSeconds = 5
+			OperationTimeoutSeconds  = 90
 			Verbose                  = $true
 		}
 		$HEVC_version = Invoke-WebRequest @Parameters
 	}
-	catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException]
+	catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException], [System.AggregateException]
 	{
 		Write-Information -MessageData "" -InformationAction Continue
 		Write-Verbose -Message (($Localization.NoConnectionEstablished -f "$($Parameters.Uri)"), ($Localization.RestartFunction -f $MyInvocation.Line.Trim()) -join " ") -Verbose
@@ -8241,11 +8304,12 @@ function Install-HEVC
 				OutFile                  = "$DownloadsFolder\Microsoft.HEVCVideoExtension_8wekyb3d8bbwe.appxbundle"
 				UseBasicParsing          = $true
 				ConnectionTimeoutSeconds = 5
+				OperationTimeoutSeconds  = 90
 				Verbose                  = $true
 			}
 			Invoke-WebRequest @Parameters
 		}
-		catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException]
+		catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException], [System.AggregateException]
 		{
 			Write-Information -MessageData "" -InformationAction Continue
 			Write-Verbose -Message (($Localization.NoConnectionEstablished -f "$($Parameters.Uri)"), ($Localization.RestartFunction -f $MyInvocation.Line.Trim()) -join " ") -Verbose

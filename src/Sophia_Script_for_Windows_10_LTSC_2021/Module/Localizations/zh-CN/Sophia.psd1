@@ -15,6 +15,7 @@ WindowsComponentStabilityDisrupted        = "{0}"组件缺失或已损坏。
 DisableControlledFolderAccess             = 受控文件夹访问功能已启用：它可能会阻止脚本所做的更改。请在"Windows 安全中心"中将其关闭，然后重新运行脚本。
 RebootPendingUpdates                      = Windows 更新已安装更新，正在等待重启以完成安装。请重启电脑，然后重新运行脚本。
 RebootPendingComponents                   = Windows 正在等待重启以完成 Windows 组件（如功能、语言包或系统包）的安装或删除。请重启电脑，然后重新运行脚本。
+SystemDriveProtectedUWF                   = 统一写入筛选器 (UWF) 正在保护系统盘。重新启动后，Windows 会丢弃所有更改，包括脚本所做的更改。若要保留更改，请以管理员身份运行 "uwfmgr filter disable" 并重新启动电脑。运行脚本，然后运行 "uwfmgr filter enable" 并再次重新启动电脑。是否继续？
 SystemDriveEncryptedBitLockerDisabled     = 系统盘已加密，尽管 BitLocker 已关闭。是否要解密您的驱动器？解密将在后台进行，无论您如何选择，脚本都会继续运行。
 WrongSophiaScriptVersion                  = 脚本仅支持 Windows 10 Enterprise LTSC 2021。您正在使用 {0} {1}。请运行与您的 Windows 版本相匹配的脚本版本。
 UpdateWindowsBuild                        = 该脚本支持 Windows 10 Enterprise LTSC 2021 {0}.{1} 及更高版本。您当前使用的系统是 {2} {3} {4}.{5}。Windows 更新已打开：请安装更新，重启电脑，然后重新运行脚本。

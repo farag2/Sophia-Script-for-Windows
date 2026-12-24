@@ -218,7 +218,7 @@ function InitialActions
 			exit
 		}
 	}
-	catch [System.Net.WebException]
+	catch [System.Net.WebException], [System.IO.IOException]
 	{
 		Write-Warning -Message ($Localization.NoConnectionEstablished -f "$($Parameters.Uri)")
 		Write-Error -Message ($Localization.NoConnectionEstablished -f "$($Parameters.Uri)") -ErrorAction SilentlyContinue
@@ -460,7 +460,7 @@ function InitialActions
 		}
 		$LatestSupportedMinorBuild = (Invoke-RestMethod @Parameters).Windows_10_Minor
 	}
-	catch [System.Net.WebException]
+	catch [System.Net.WebException], [System.IO.IOException]
 	{
 		# 19045.6456 (KB5066791, October 14, 2025) is the last build released before ESU
 		# https://learn.microsoft.com/en-us/windows/release-health/release-information
@@ -586,8 +586,39 @@ function InitialActions
 		until ($Choice -ne $KeyboardArrows)
 	}
 
+	# Check whether the Unified Write Filter (UWF) protects the system drive: Windows drops everything written there, the registry too, at the next restart
+	# The filter is an optional feature of the Enterprise, Education, and IoT Enterprise editions. Without it Windows has no such classes
+	$UWFFilter = Get-CimInstance -Namespace root/StandardCimv2/embedded -ClassName UWF_Filter -ErrorAction Ignore | Where-Object -FilterScript {$_.CurrentEnabled}
+	# Every drive is there twice: as it is now, and as it is going to be after the restart
+	$UWFVolume = Get-CimInstance -Namespace root/StandardCimv2/embedded -ClassName UWF_Volume -ErrorAction Ignore | Where-Object -FilterScript {$_.CurrentSession -and $_.Protected -and ($_.DriveLetter -eq $env:SystemDrive)}
+	if ($UWFFilter -and $UWFVolume)
+	{
+		Write-Information -MessageData "" -InformationAction Continue
+		Write-Warning -Message $Localization.SystemDriveProtectedUWF
+
+		do
+		{
+			$Choice = Show-Menu -Menu @($Yes, $No) -Default 2
+
+			switch ($Choice)
+			{
+				$Yes
+				{
+					continue
+				}
+				$No
+				{
+					exit
+				}
+				$KeyboardArrows {}
+			}
+		}
+		until ($Choice -ne $KeyboardArrows)
+	}
+
 	# Check whether BitLocker drive encryption is off, despite drive is encrypted
-	if (Get-BitLockerVolume -MountPoint $env:SystemDrive | Where-Object -FilterScript {($_.ProtectionStatus -eq "Off") -and ($_.VolumeStatus -eq "FullyEncrypted")})
+	# A drive with key protectors has BitLocker set up, and its protection is only suspended: decrypting it is not offered
+	if (Get-BitLockerVolume -MountPoint $env:SystemDrive | Where-Object -FilterScript {($_.ProtectionStatus -eq "Off") -and ($_.VolumeStatus -eq "FullyEncrypted") -and (-not $_.KeyProtector)})
 	{
 		Clear-Host
 

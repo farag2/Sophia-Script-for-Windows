@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+* `DNSoverHTTPS` fixed
+  * If the chosen DNS-over-HTTPS server isn't responding, the DNS servers that worked before are restored: the ones set manually together with their DNS-over-HTTPS settings, otherwise the default ones
+  * `DNSoverHTTPS -Reset` and the rollback change only the network adapter in use: DNS-over-HTTPS settings of other adapters are kept
+* `NetworkAdaptersSavePower` turns on desktop apps access to location only if a connected Wi-Fi adapter is processed
+* `StickyShift` changes only the shortcut and keeps the other Sticky Keys settings
+* `OneDrive -Uninstall` keeps the OneDrive folder if it contains hidden files of the user
+* `OpenWindowsTerminalAdminContext` fixed for `settings.json` that has no default profile settings or wasn't created in time
+* `StartRecommendedSection -Show` now tells that it changed the `MostUsedStartApps` setting
+* `ScheduledTasks -Enable` no longer offers `MapsUpdateTask`, which is disabled in Windows 11 by default
+* `TaskbarWidgets` now reports if the value wasn't written
+* A system drive with suspended BitLocker protection is no longer offered to be decrypted
+* Added a check for the Unified Write Filter (UWF): if it protects the system drive, the script warns that Windows drops all changes after a restart
+* `OneDrive -Install` in the PowerShell 7 editions no longer stops the script if the hash of the downloaded installer differs from the one in the feed
+* `Install-VCRedist` and `Install-DotNetRuntimes` run the downloaded installer only if it has a valid Microsoft signature: an interrupted download could leave a part of the file without any error
+* `Cursors` no longer sets the cursors if the downloaded archive couldn't be extracted
+* A connection that breaks in the middle of a download is now reported as a connection failure, and the PowerShell 7 editions give up a download that has stalled for 90 seconds
+
 ## 7.2.0 | 8.2.0 — 20.12.2026
 
 `SophiApp for Windows 2.0` is fully completed. I hope, that we will manage to show it as soon as we manage some legal issues.

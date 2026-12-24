@@ -590,7 +590,8 @@ function ScheduledTasks
 	{
 		"Enable"
 		{
-			$ScheduledTasks = @(Get-ScheduledTask -TaskName $CheckedScheduledTasks -ErrorAction Ignore | Where-Object -FilterScript {$_.State -eq "Disabled"} | Sort-Object -Property TaskName)
+			# Windows ships the MapsUpdateTask task disabled, so it is not offered to be enabled
+			$ScheduledTasks = @(Get-ScheduledTask -TaskName $CheckedScheduledTasks -ErrorAction Ignore | Where-Object -FilterScript {($_.State -eq "Disabled") -and ($_.TaskName -ne "MapsUpdateTask")} | Sort-Object -Property TaskName)
 			$ButtonText = $Localization.Enable
 		}
 		"Disable"
@@ -3035,7 +3036,7 @@ function Install-Cursors
 			}
 			Invoke-WebRequest @Parameters
 		}
-		catch [System.Net.WebException]
+		catch [System.Net.WebException], [System.IO.IOException]
 		{
 			Write-Information -MessageData "" -InformationAction Continue
 			Write-Verbose -Message (($Localization.NoConnectionEstablished -f "$($Parameters.Uri)"), ($Localization.RestartFunction -f $MyInvocation.Line.Trim()) -join " ") -Verbose
@@ -3061,6 +3062,18 @@ function Install-Cursors
 
 			# Extract archive from "dark" or "light" folder only
 			& "$env:SystemRoot\System32\tar.exe" -xvf "$env:SystemRoot\Cursors\w11-cursor-concept-free.zip" -C "$env:SystemRoot\Cursors\$Folder" --strip-components=1 "$($Theme.ToLower())/"
+
+			# An archive that was not downloaded to the end is extracted only in part: the cursors are left as they are
+			if ($LASTEXITCODE -ne 0)
+			{
+				Remove-Item -Path "$env:SystemRoot\Cursors\w11-cursor-concept-free.zip" -Force -ErrorAction Ignore
+
+				Write-Information -MessageData "" -InformationAction Continue
+				Write-Verbose -Message (($Localization.NoConnectionEstablished -f "$($Parameters.Uri)"), ($Localization.RestartFunction -f $MyInvocation.Line.Trim()) -join " ") -Verbose
+				Write-Error -Message (($Localization.NoConnectionEstablished -f "$($Parameters.Uri)"), ($Localization.RestartFunction -f $MyInvocation.Line.Trim()) -join " ") -ErrorAction SilentlyContinue
+
+				return
+			}
 
 			New-ItemProperty -Path "HKCU:\Control Panel\Cursors" -Name "(default)" -PropertyType String -Value "$Folder by Jepri Creations" -Force
 			New-ItemProperty -Path "HKCU:\Control Panel\Cursors" -Name AppStarting -PropertyType ExpandString -Value "%SystemRoot%\Cursors\$Folder\appstarting.ani" -Force
@@ -3556,6 +3569,11 @@ function StartRecommendedSection
 		{
 			$ChangedFunctions += "StartRecommendationsTips"
 		}
+		# Most used apps are hidden unless that was turned on
+		if ($ShowFrequentList -ne 1)
+		{
+			$ChangedFunctions += "MostUsedStartApps"
+		}
 	}
 	if ($ChangedFunctions)
 	{
@@ -3740,7 +3758,7 @@ function Install-WSL
 		}
 		$Distributions = Invoke-RestMethod @Parameters
 	}
-	catch [System.Net.WebException]
+	catch [System.Net.WebException], [System.IO.IOException]
 	{
 		Write-Information -MessageData "" -InformationAction Continue
 		Write-Verbose -Message (($Localization.NoConnectionEstablished -f "$($Parameters.Uri)"), ($Localization.RestartFunction -f $MyInvocation.Line.Trim()) -join " ") -Verbose
@@ -3882,7 +3900,7 @@ function Install-VCRedist
 		}
 		$LatestVCRedistVersion = (Invoke-RestMethod @Parameters).version
 	}
-	catch [System.Net.WebException]
+	catch [System.Net.WebException], [System.IO.IOException]
 	{
 		Write-Information -MessageData "" -InformationAction Continue
 		Write-Verbose -Message (($Localization.NoConnectionEstablished -f "$($Parameters.Uri)"), ($Localization.RestartFunction -f $MyInvocation.Line.Trim()) -join " ") -Verbose
@@ -3913,8 +3931,22 @@ function Install-VCRedist
 				}
 				Invoke-WebRequest @Parameters
 			}
-			catch [System.Net.WebException]
+			catch [System.Net.WebException], [System.IO.IOException]
 			{
+				Write-Information -MessageData "" -InformationAction Continue
+				Write-Verbose -Message (($Localization.NoConnectionEstablished -f "$($Parameters.Uri)"), ($Localization.RestartFunction -f $MyInvocation.Line.Trim()) -join " ") -Verbose
+				Write-Error -Message (($Localization.NoConnectionEstablished -f "$($Parameters.Uri)"), ($Localization.RestartFunction -f $MyInvocation.Line.Trim()) -join " ") -ErrorAction SilentlyContinue
+
+				return
+			}
+
+			# A download that broke off can leave a part of the file without any error, and the installer is run with administrator rights:
+			# it is run only if it has a valid signature of Microsoft
+			$Signature = Get-AuthenticodeSignature -FilePath "$DownloadsFolder\vc_redist.$($Architecture).exe" -ErrorAction Ignore
+			if ((-not $Signature) -or ($Signature.Status -ne "Valid") -or ($Signature.SignerCertificate.Subject -notmatch "O=Microsoft Corporation"))
+			{
+				Remove-Item -Path "$DownloadsFolder\vc_redist.$($Architecture).exe" -Force -ErrorAction Ignore
+
 				Write-Information -MessageData "" -InformationAction Continue
 				Write-Verbose -Message (($Localization.NoConnectionEstablished -f "$($Parameters.Uri)"), ($Localization.RestartFunction -f $MyInvocation.Line.Trim()) -join " ") -Verbose
 				Write-Error -Message (($Localization.NoConnectionEstablished -f "$($Parameters.Uri)"), ($Localization.RestartFunction -f $MyInvocation.Line.Trim()) -join " ") -ErrorAction SilentlyContinue
@@ -4006,7 +4038,7 @@ function Install-DotNetRuntimes
 			}
 			$LatestNETVersion = ((Invoke-RestMethod @Parameters)."releases-index" | Where-Object -FilterScript {$_."channel-version" -eq $NET})."latest-release"
 		}
-		catch [System.Net.WebException]
+		catch [System.Net.WebException], [System.IO.IOException]
 		{
 			Write-Information -MessageData "" -InformationAction Continue
 			Write-Verbose -Message (($Localization.NoConnectionEstablished -f $Parameters.Uri), ($Localization.RestartFunction -f $FunctionCall) -join " ") -Verbose
@@ -4030,8 +4062,22 @@ function Install-DotNetRuntimes
 				}
 				Invoke-WebRequest @Parameters
 			}
-			catch [System.Net.WebException]
+			catch [System.Net.WebException], [System.IO.IOException]
 			{
+				Write-Information -MessageData "" -InformationAction Continue
+				Write-Verbose -Message (($Localization.NoConnectionEstablished -f $Parameters.Uri), ($Localization.RestartFunction -f $FunctionCall) -join " ") -Verbose
+				Write-Error -Message (($Localization.NoConnectionEstablished -f $Parameters.Uri), ($Localization.RestartFunction -f $FunctionCall) -join " ") -ErrorAction SilentlyContinue
+
+				continue
+			}
+
+			# A download that broke off can leave a part of the file without any error, and the installer is run with administrator rights:
+			# it is run only if it has a valid signature of Microsoft
+			$Signature = Get-AuthenticodeSignature -FilePath "$DownloadsFolder\windowsdesktop-runtime-$LatestNETVersion-win-x64.exe" -ErrorAction Ignore
+			if ((-not $Signature) -or ($Signature.Status -ne "Valid") -or ($Signature.SignerCertificate.Subject -notmatch "O=Microsoft Corporation"))
+			{
+				Remove-Item -Path "$DownloadsFolder\windowsdesktop-runtime-$LatestNETVersion-win-x64.exe" -Force -ErrorAction Ignore
+
 				Write-Information -MessageData "" -InformationAction Continue
 				Write-Verbose -Message (($Localization.NoConnectionEstablished -f $Parameters.Uri), ($Localization.RestartFunction -f $FunctionCall) -join " ") -Verbose
 				Write-Error -Message (($Localization.NoConnectionEstablished -f $Parameters.Uri), ($Localization.RestartFunction -f $FunctionCall) -join " ") -ErrorAction SilentlyContinue
@@ -5218,22 +5264,6 @@ function NetworkAdaptersSavePower
 		$Enable
 	)
 
-	# Turn on desktop apps access to location
-	# "netsh wlan" requires location permission to get the connected Wi-Fi network SSID
-	New-ItemProperty -Path HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location -Name Value -PropertyType String -Value Allow -Force
-	New-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location -Name Value -PropertyType String -Value Allow -Force
-	if (-not (Test-Path -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location\NonPackaged))
-	{
-		New-Item -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location\NonPackaged -Force
-	}
-	New-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location\NonPackaged -Name Value -PropertyType String -Value Allow -Force
-
-	# Remove all policies in order to make changes visible in UI
-	Remove-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors -Name DisableLocation -Force -ErrorAction Ignore
-	Remove-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy -Name LetAppsAccessLocation -Force -ErrorAction Ignore
-	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors -Name DisableLocation
-	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\AppPrivacy -Name LetAppsAccessLocation
-
 	# Check whether adapters have AllowComputerToTurnOffDevice property to manage
 	# All physical adapters are taken: the setting of an adapter that is not connected can be changed too
 	$PhysicalAdapters = Get-NetAdapter -Physical
@@ -5260,6 +5290,22 @@ function NetworkAdaptersSavePower
 	# Check whether PC is currently connected to a Wi-Fi network
 	if ($WiFiAdapters.Count -gt 0)
 	{
+		# Turn on desktop apps access to location
+		# "netsh wlan" requires location permission to get the connected Wi-Fi network SSID
+		New-ItemProperty -Path HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location -Name Value -PropertyType String -Value Allow -Force
+		New-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location -Name Value -PropertyType String -Value Allow -Force
+		if (-not (Test-Path -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location\NonPackaged))
+		{
+			New-Item -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location\NonPackaged -Force
+		}
+		New-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location\NonPackaged -Name Value -PropertyType String -Value Allow -Force
+
+		# Remove all policies in order to make changes visible in UI
+		Remove-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors -Name DisableLocation -Force -ErrorAction Ignore
+		Remove-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy -Name LetAppsAccessLocation -Force -ErrorAction Ignore
+		Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors -Name DisableLocation
+		Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\AppPrivacy -Name LetAppsAccessLocation
+
 		# Get currently connected Wi-Fi network SSID
 		# Get the whole output first: Select-Object -First 1 in the same pipeline would terminate netsh
 		$WLAN = & "$env:SystemRoot\System32\netsh.exe" wlan show interfaces
@@ -6141,15 +6187,23 @@ function StickyShift
 		$Enable
 	)
 
+	# Only the bit of the shortcut (4) is changed: the other bits are Sticky Keys itself and its options
+	# A clean Windows has 510, which is taken when the value is missing or is not a number
+	$Flags = 0
+	if (-not [int]::TryParse([Microsoft.Win32.Registry]::GetValue("HKEY_CURRENT_USER\Control Panel\Accessibility\StickyKeys", "Flags", $null), [ref]$Flags))
+	{
+		$Flags = 510
+	}
+
 	switch ($PSCmdlet.ParameterSetName)
 	{
 		"Disable"
 		{
-			New-ItemProperty -Path "HKCU:\Control Panel\Accessibility\StickyKeys" -Name Flags -PropertyType String -Value 506 -Force
+			New-ItemProperty -Path "HKCU:\Control Panel\Accessibility\StickyKeys" -Name Flags -PropertyType String -Value ($Flags -band -bnot 4) -Force
 		}
 		"Enable"
 		{
-			New-ItemProperty -Path "HKCU:\Control Panel\Accessibility\StickyKeys" -Name Flags -PropertyType String -Value 510 -Force
+			New-ItemProperty -Path "HKCU:\Control Panel\Accessibility\StickyKeys" -Name Flags -PropertyType String -Value ($Flags -bor 4) -Force
 		}
 	}
 }
@@ -8383,14 +8437,12 @@ function DNSoverHTTPS
 		return
 	}
 
-	# Reset DNS servers
+	# Reset DNS servers of the network adapter in use and remove its DNS-over-HTTPS settings
+	# Other network adapters keep their DNS servers, so their DNS-over-HTTPS settings are kept too
 	$ResetDNS = {
-		if ($Adapter)
-		{
-			$Adapter | Set-DnsClientServerAddress -ResetServerAddresses
-		}
+		$Adapter | Set-DnsClientServerAddress -ResetServerAddresses
 
-		Remove-Item -Path "HKLM:\SYSTEM\CurrentControlSet\Services\Dnscache\InterfaceSpecificParameters\*\DohInterfaceSettings\Doh\*" -Recurse -Force -ErrorAction Ignore
+		Remove-Item -Path "HKLM:\SYSTEM\CurrentControlSet\Services\Dnscache\InterfaceSpecificParameters\$($Adapter.InterfaceGuid)\DohInterfaceSettings\Doh\*" -Recurse -Force -ErrorAction Ignore
 	}
 
 	if ($Reset)
@@ -8442,11 +8494,37 @@ function DNSoverHTTPS
 		}
 	}
 
+	# Save DNS servers that were set manually: the reset removes them, and they are restored if the DNS-over-HTTPS server isn't responding
+	$ManualDNS = @("Tcpip", "Tcpip6") | ForEach-Object -Process {
+		$Interface = Get-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\$_\Parameters\Interfaces\$($Adapter.InterfaceGuid)" -Name NameServer -ErrorAction Ignore
+		if ($Interface)
+		{
+			$Interface.NameServer -split "[, ]" | Where-Object -FilterScript {$_}
+		}
+	}
+
+	# Save DNS-over-HTTPS settings of these DNS servers: the reset removes them too
+	$DoHSettings = Get-Item -Path "HKLM:\SYSTEM\CurrentControlSet\Services\Dnscache\InterfaceSpecificParameters\$($Adapter.InterfaceGuid)\DohInterfaceSettings\Doh\*" -ErrorAction Ignore | ForEach-Object -Process {
+		$Server = $_
+		$Server.GetValueNames() | ForEach-Object -Process {
+			@{
+				Path         = $Server.PSPath
+				Name         = $_
+				PropertyType = $Server.GetValueKind($_)
+				Value        = $Server.GetValue($_)
+			}
+		}
+	}
+
+	# Check whether DNS servers that were set manually respond: a network adapter with a static IP address has no DNS servers after the reset
+	# The second attempt prevents losing them because of a single lost query
+	$ManualDNSResponds = $ManualDNS -and ([WinAPI.DnsClient]::Resolve("dns.msftncsi.com", $Adapter.InterfaceIndex) -or [WinAPI.DnsClient]::Resolve("dns.msftncsi.com", $Adapter.InterfaceIndex))
+
 	# Reset DNS servers first
 	& $ResetDNS
 
 	# Check whether default DNS servers respond via the current network adapter
-	# If they don't, there is no Internet connection: the new DNS servers cannot be checked, and there is nothing to roll back to, so they are set without any check
+	# If neither they nor DNS servers that were set manually respond, there is no Internet connection: the new DNS servers cannot be checked, and there is nothing to roll back to, so they are set without any check
 	$DefaultDNSResponds = [WinAPI.DnsClient]::Resolve("dns.msftncsi.com", $Adapter.InterfaceIndex)
 
 	# Set primary and secondary DNS servers
@@ -8469,8 +8547,8 @@ function DNSoverHTTPS
 	Clear-DnsClientCache
 	Register-DnsClient
 
-	# Default DNS servers responded, so the new ones must respond too
-	if ($DefaultDNSResponds)
+	# Default DNS servers or the ones that were set manually responded, so the new ones must respond too
+	if ($DefaultDNSResponds -or $ManualDNSResponds)
 	{
 		$NewDNSResponds = $false
 
@@ -8487,8 +8565,23 @@ function DNSoverHTTPS
 
 		if (-not $NewDNSResponds)
 		{
-			# The DNS-over-HTTPS server isn't available, e.g. it was withdrawn from the user's country, so roll back to default DNS servers
+			# The DNS-over-HTTPS server isn't available, e.g. it was withdrawn from the user's country, so roll back to DNS servers that responded
 			& $ResetDNS
+
+			# Restore DNS servers that were set manually and their DNS-over-HTTPS settings if they responded. Otherwise, the default DNS servers remain
+			if ($ManualDNSResponds)
+			{
+				$Adapter | Set-DnsClientServerAddress -ServerAddresses $ManualDNS
+
+				foreach ($DoHSetting in $DoHSettings)
+				{
+					if (-not (Test-Path -Path $DoHSetting.Path))
+					{
+						New-Item -Path $DoHSetting.Path -Force
+					}
+					New-ItemProperty @DoHSetting -Force
+				}
+			}
 
 			Clear-DnsClientCache
 			Register-DnsClient

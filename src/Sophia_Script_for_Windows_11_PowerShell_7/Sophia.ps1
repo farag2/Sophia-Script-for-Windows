@@ -700,12 +700,12 @@ RestartDeviceAfterUpdate -Enable
 # Не перезапускать устройство как можно быстрее, чтобы завершить обновление (значение по умолчанию)
 # RestartDeviceAfterUpdate -Disable
 
-# Automatically adjust active hours for me based on daily usage
-# Автоматически изменять период активности для этого устройства на основе действий
+# Automatically adjust active hours for me based on daily usage (default value)
+# Автоматически изменять период активности для этого устройства на основе действий (значение по умолчанию)
 ActiveHours -Automatically
 
-# Manually adjust active hours (default value)
-# Вручную изменять период активности для этого устройства (значение по умолчанию)
+# Manually adjust active hours
+# Вручную изменять период активности для этого устройства
 # ActiveHours -Manually
 
 # Do not get the latest updates as soon as they're available (default value)
@@ -776,12 +776,12 @@ WinPrtScrFolder -Desktop
 # Сохранять скриншоты по нажатию Windows+PrtScr или Windows+Shift+S в папку "Изображения" (значение по умолчанию)
 # WinPrtScrFolder -Default
 
-# Use the Print screen key to open screen snipping
-# Использовать кнопку PRINT SCREEN, чтобы запустить функцию создания фрагмента экрана
+# Use the Print screen key to open screen snipping (default value)
+# Использовать кнопку PRINT SCREEN, чтобы запустить функцию создания фрагмента экрана (значение по умолчанию)
 PrtScnSnippingTool -Enable
 
-# Do not use the Print screen key to open screen snipping (default value)
-# Не использовать кнопку PRINT SCREEN, чтобы запустить функцию создания фрагмента экрана (значение по умолчанию)
+# Do not use the Print screen key to open screen snipping
+# Не использовать кнопку PRINT SCREEN, чтобы запустить функцию создания фрагмента экрана
 # PrtScnSnippingTool -Disable
 
 # Disable and delete reserved storage after the next update installation
@@ -879,12 +879,12 @@ RestorePreviousFolders -Disable
 #>
 # Import-Associations
 
-# Set Windows Terminal as the default terminal app to host the user interface for command-line applications
-# Установить Windows Terminal как приложение терминала по умолчанию для размещения пользовательского интерфейса для приложений командной строки
+# Set Windows Terminal as the default terminal app to host the user interface for command-line applications (default value)
+# Установить Windows Terminal как приложение терминала по умолчанию для размещения пользовательского интерфейса для приложений командной строки (значение по умолчанию)
 DefaultTerminalApp -WindowsTerminal
 
-# Set Windows Console Host as the default terminal app to host the user interface for command-line applications (default value)
-# Установить Узел консоли Windows как приложение терминала по умолчанию для размещения пользовательского интерфейса для приложений командной строки (значение по умолчанию)
+# Set Windows Console Host as the default terminal app to host the user interface for command-line applications
+# Установить Узел консоли Windows как приложение терминала по умолчанию для размещения пользовательского интерфейса для приложений командной строки
 # DefaultTerminalApp -ConsoleHost
 
 # List Microsoft Edge channels to prevent desktop shortcut creation upon its update

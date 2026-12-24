@@ -661,12 +661,12 @@ RestartDeviceAfterUpdate -Enable
 # Не перезапускать устройство как можно быстрее, чтобы завершить обновление (значение по умолчанию)
 # RestartDeviceAfterUpdate -Disable
 
-# Automatically adjust active hours for me based on daily usage
-# Автоматически изменять период активности для этого устройства на основе действий
+# Automatically adjust active hours for me based on daily usage (default value)
+# Автоматически изменять период активности для этого устройства на основе действий (значение по умолчанию)
 ActiveHours -Automatically
 
-# Manually adjust active hours (default value)
-# Вручную изменять период активности для этого устройства (значение по умолчанию)
+# Manually adjust active hours
+# Вручную изменять период активности для этого устройства
 # ActiveHours -Manually
 
 # Do not get the latest updates as soon as they're available (default value)
