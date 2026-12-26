@@ -23,6 +23,7 @@ EnableSecureBoot                          = Güvenli Önyükleme kapalı. Kılav
 WrongSophiaScriptVersion                  = Komut dosyası Windows 11 26H2 ve üzeri sürümleri destekler. {0} {1} kullanıyorsunuz. Windows sürümünüze uygun komut dosyası sürümünü çalıştırın.
 UpdateWindowsTerminal                     = Windows Terminal sürümü 1.24'ten daha düşük. Lütfen Microsoft Store'da güncelleyin ve tekrar deneyin.
 UpdateWindowsBuild                        = Bu komut dosyası, Windows 11 26H2 {0}.{1} ve üzeri sürümleri desteklemektedir. Şu anda {2} {3} {4}.{5} sürümünü kullanıyorsunuz. Windows Update açıldı: güncellemeleri yükleyin, bilgisayarınızı yeniden başlatın ve komut dosyasını tekrar çalıştırın.
+RepairWindowsUpdateRequest                = Windows güncelleştirmeleri bulamıyorsa veya yükleyemiyorsa komut dosyası Windows Update'i onarabilir: güncelleştirmeleri engelleyenleri kaldırır ve güncelleştirme önbelleğini temizler. Windows Update'i onarmak istiyor musunuz?
 AskQuestion                               = Herhangi bir sorunuz olursa, GitHub'da bir issue açın veya topluluğa danışın.
 CheckSophiaScriptPreset                   = Sophia Script for Windows'u çalıştırmadan önce "{0}" ön ayar dosyasındaki her işlevi özelleştirdiniz mi?
 ReinstallWindows                          = Komut dosyası hasarlı bir Windows'ta çalışmaz. Windows'u orijinal bir Microsoft görüntüsünden yeniden yükleyin ve komut dosyasını tekrar çalıştırın.

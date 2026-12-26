@@ -21,6 +21,7 @@ UpdateUEFICertificates                    = Das Secure-Boot-Zertifikat "Microsof
 EnableSecureBoot                          = Secure Boot ist deaktiviert. Aktivieren Sie es in den UEFI-Einstellungen Ihres PCs, wie in der Anleitung beschrieben. Das Skript wird auch ohne Secure Boot fortgesetzt.
 WrongSophiaScriptVersion                  = Das Skript unterstützt nur Windows 11 Enterprise LTSC 2024. Sie verwenden {0} {1}. Führen Sie die Skriptversion aus, die Ihrer Windows-Edition entspricht.
 UpdateWindowsBuild                        = Das Skript unterstützt Windows 11 Enterprise LTSC 2024 {0}.{1} und höher. Sie verwenden {2} {3} {4}.{5}. Windows Update wurde geöffnet: Installieren Sie die Updates, starten Sie den PC neu und führen Sie das Skript erneut aus.
+RepairWindowsUpdateRequest                = Wenn Windows keine Updates findet oder sie nicht installieren kann, kann das Skript Windows Update reparieren: Es entfernt, was Updates blockiert, und leert den Updatecache. Möchten Sie Windows Update reparieren?
 AskQuestion                               = Falls Sie eine Frage haben, erstellen Sie bitte ein Ticket auf GitHub oder wenden Sie sich an die Community.
 CheckSophiaScriptPreset                   = Haben Sie alle Funktionen in der Voreinstellungsdatei "{0}" angepasst, bevor Sie Sophia Script for Windows ausführen?
 ReinstallWindows                          = Das Skript funktioniert nicht unter einem beschädigten Windows. Installieren Sie Windows von einem Originalabbild von Microsoft neu und führen Sie das Skript erneut aus.

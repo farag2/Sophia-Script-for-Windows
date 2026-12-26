@@ -23,6 +23,7 @@ EnableSecureBoot                          = 安全启动已关闭。请按照指
 WrongSophiaScriptVersion                  = 脚本支持 Windows 11 26H2 及更高版本。您正在使用 {0} {1}。请运行与您的 Windows 版本相匹配的脚本版本。
 UpdateWindowsTerminal                     = Windows Terminal 版本低于 1.24。请在 Microsoft Store 中更新后重试。
 UpdateWindowsBuild                        = 该脚本支持 Windows 11 26H2 {0}.{1} 及更高版本。您当前使用的系统是 {2} {3} {4}.{5}。Windows 更新已打开：请安装更新，重启电脑，然后重新运行脚本。
+RepairWindowsUpdateRequest                = 如果 Windows 找不到更新或无法安装更新，脚本可以修复 Windows 更新：移除阻止更新的设置并清除更新缓存。是否要修复 Windows 更新？
 AskQuestion                               = 如有疑问，请在 GitHub 上提交一个 issue，或向社区咨询。
 CheckSophiaScriptPreset                   = 在运行 Sophia Script for Windows 之前，您是否已自定义 "{0}" 预设文件中的每个函数？
 ReinstallWindows                          = 脚本无法在已损坏的 Windows 上运行。请使用 Microsoft 原版映像重新安装 Windows，然后重新运行脚本。

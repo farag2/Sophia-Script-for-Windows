@@ -22,6 +22,7 @@ UpdateUEFICertificates                    = The "Microsoft Windows Production PC
 EnableSecureBoot                          = Secure Boot is turned off. Turn it on in the UEFI settings of your PC as the guide tells. The script goes on without it.
 WrongSophiaScriptVersion                  = The script supports only Windows 11 Enterprise LTSC 2024. You're using {0} {1}. Run the script version that matches your Windows edition.
 UpdateWindowsBuild                        = The script supports Windows 11 Enterprise LTSC 2024 build {0}.{1} and higher. You're using {2} {3} {4}.{5}. Windows Update has been opened: install the updates, restart your PC, and run the script again.
+RepairWindowsUpdateRequest                = If Windows doesn't find updates or cannot install them, the script can repair Windows Update: it removes what keeps updates away and clears the update cache. Do you want to repair Windows Update?
 AskQuestion                               = If you have a question, open an issue on GitHub or ask the community.
 CheckSophiaScriptPreset                   = Have you customized every function in the "{0}" preset file before running Sophia Script for Windows?
 ReinstallWindows                          = The script does not work on a damaged Windows. Reinstall Windows from an original Microsoft image, then run the script again.

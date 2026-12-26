@@ -3201,8 +3201,14 @@ function Install-Cursors
 			}
 			Invoke-WebRequest @Parameters
 		}
-		catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException], [System.AggregateException]
+		catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException], [System.AggregateException], [System.IO.IOException]
 		{
+			# A part of the file that was downloaded before the connection broke is not left behind
+			if ($Parameters.OutFile)
+			{
+				Remove-Item -Path $Parameters.OutFile -Force -ErrorAction Ignore
+			}
+
 			Write-Information -MessageData "" -InformationAction Continue
 			Write-Verbose -Message (($Localization.NoConnectionEstablished -f "$($Parameters.Uri)"), ($Localization.RestartFunction -f $MyInvocation.Line.Trim()) -join " ") -Verbose
 			Write-Error -Message (($Localization.NoConnectionEstablished -f "$($Parameters.Uri)"), ($Localization.RestartFunction -f $MyInvocation.Line.Trim()) -join " ") -ErrorAction SilentlyContinue
@@ -4324,8 +4330,14 @@ function OneDrive
 					Get-Process -Name OneDriveSetup -ErrorAction Ignore | Stop-Process -Force
 					Remove-Item -Path "$DownloadsFolder\OneDriveSetup.exe" -Force
 				}
-				catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException], [System.AggregateException]
+				catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException], [System.AggregateException], [System.IO.IOException]
 				{
+					# A part of the file that was downloaded before the connection broke is not left behind
+					if ($Parameters.OutFile)
+					{
+						Remove-Item -Path $Parameters.OutFile -Force -ErrorAction Ignore
+					}
+
 					Write-Information -MessageData "" -InformationAction Continue
 					Write-Verbose -Message (($Localization.NoConnectionEstablished -f "$($Parameters.Uri)"), ($Localization.RestartFunction -f $MyInvocation.Line.Trim()) -join " ") -Verbose
 					Write-Error -Message (($Localization.NoConnectionEstablished -f "$($Parameters.Uri)"), ($Localization.RestartFunction -f $MyInvocation.Line.Trim()) -join " ") -ErrorAction SilentlyContinue
@@ -4390,7 +4402,7 @@ function Install-WSL
 		}
 		$Distributions = Invoke-RestMethod @Parameters
 	}
-	catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException], [System.AggregateException]
+	catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException], [System.AggregateException], [System.IO.IOException]
 	{
 		Write-Information -MessageData "" -InformationAction Continue
 		Write-Verbose -Message (($Localization.NoConnectionEstablished -f "$($Parameters.Uri)"), ($Localization.RestartFunction -f $MyInvocation.Line.Trim()) -join " ") -Verbose
@@ -4533,7 +4545,7 @@ function Install-VCRedist
 		}
 		$LatestVCRedistVersion = (Invoke-RestMethod @Parameters).version
 	}
-	catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException], [System.AggregateException]
+	catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException], [System.AggregateException], [System.IO.IOException]
 	{
 		Write-Information -MessageData "" -InformationAction Continue
 		Write-Verbose -Message (($Localization.NoConnectionEstablished -f "$($Parameters.Uri)"), ($Localization.RestartFunction -f $MyInvocation.Line.Trim()) -join " ") -Verbose
@@ -4565,8 +4577,14 @@ function Install-VCRedist
 				}
 				Invoke-WebRequest @Parameters
 			}
-			catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException], [System.AggregateException]
+			catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException], [System.AggregateException], [System.IO.IOException]
 			{
+				# A part of the file that was downloaded before the connection broke is not left behind
+				if ($Parameters.OutFile)
+				{
+					Remove-Item -Path $Parameters.OutFile -Force -ErrorAction Ignore
+				}
+
 				Write-Information -MessageData "" -InformationAction Continue
 				Write-Verbose -Message (($Localization.NoConnectionEstablished -f "$($Parameters.Uri)"), ($Localization.RestartFunction -f $MyInvocation.Line.Trim()) -join " ") -Verbose
 				Write-Error -Message (($Localization.NoConnectionEstablished -f "$($Parameters.Uri)"), ($Localization.RestartFunction -f $MyInvocation.Line.Trim()) -join " ") -ErrorAction SilentlyContinue
@@ -4673,7 +4691,7 @@ function Install-DotNetRuntimes
 			}
 			$LatestNETVersion = ((Invoke-RestMethod @Parameters)."releases-index" | Where-Object -FilterScript {$_."channel-version" -eq $NET})."latest-release"
 		}
-		catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException], [System.AggregateException]
+		catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException], [System.AggregateException], [System.IO.IOException]
 		{
 			Write-Information -MessageData "" -InformationAction Continue
 			Write-Verbose -Message (($Localization.NoConnectionEstablished -f $Parameters.Uri), ($Localization.RestartFunction -f $FunctionCall) -join " ") -Verbose
@@ -4698,8 +4716,14 @@ function Install-DotNetRuntimes
 				}
 				Invoke-WebRequest @Parameters
 			}
-			catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException], [System.AggregateException]
+			catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException], [System.AggregateException], [System.IO.IOException]
 			{
+				# A part of the file that was downloaded before the connection broke is not left behind
+				if ($Parameters.OutFile)
+				{
+					Remove-Item -Path $Parameters.OutFile -Force -ErrorAction Ignore
+				}
+
 				Write-Information -MessageData "" -InformationAction Continue
 				Write-Verbose -Message (($Localization.NoConnectionEstablished -f $Parameters.Uri), ($Localization.RestartFunction -f $FunctionCall) -join " ") -Verbose
 				Write-Error -Message (($Localization.NoConnectionEstablished -f $Parameters.Uri), ($Localization.RestartFunction -f $FunctionCall) -join " ") -ErrorAction SilentlyContinue
@@ -5748,6 +5772,264 @@ function WindowsLatestUpdate
 			New-ItemProperty -Path HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings -Name IsContinuousInnovationOptedIn -PropertyType DWord -Value 1 -Force
 		}
 	}
+}
+
+<#
+	.SYNOPSIS
+	Repair joining the Windows Insider Program
+
+	.EXAMPLE
+	Repair-WindowsInsider
+
+	.NOTES
+	Removes the policies that hide the Windows Insider Program page, turn preview builds off or pin the feature update version
+
+	.NOTES
+	Sets diagnostic data to optional and turns on the "Connected User Experiences and Telemetry" service (DiagTrack): the program requires both
+
+	.NOTES
+	Resets the Windows Insider settings of the device. A device that is in the program leaves it: join again in Settings
+
+	.NOTES
+	Machine-wide
+#>
+function Repair-WindowsInsider
+{
+	# Remove the policies that turn preview builds off
+	Remove-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Windows\PreviewBuilds -Name AllowBuildPreview, EnableConfigFlighting, EnableExperimentation -Force -ErrorAction Ignore
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\PreviewBuilds -Name AllowBuildPreview
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\PreviewBuilds -Name EnableConfigFlighting
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\PreviewBuilds -Name EnableExperimentation
+
+	Remove-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate -Name ManagePreviewBuilds, ManagePreviewBuildsPolicyValue, BranchReadinessLevel -Force -ErrorAction Ignore
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate -Name ManagePreviewBuilds
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate -Name ManagePreviewBuildsPolicyValue
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate -Name BranchReadinessLevel
+
+	# Remove the policies that pin the feature update version
+	Remove-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate -Name TargetReleaseVersion, TargetReleaseVersionInfo, ProductVersion -Force -ErrorAction Ignore
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate -Name TargetReleaseVersion
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate -Name TargetReleaseVersionInfo
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate -Name ProductVersion
+
+	# Remove the policy that keeps Windows from getting the settings of the program
+	Remove-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection -Name DisableOneSettingsDownloads -Force -ErrorAction Ignore
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\DataCollection -Name DisableOneSettingsDownloads
+
+	# The Windows Insider Program page doesn't let join without optional diagnostic data and the "Connected User Experiences and Telemetry" service
+	DiagnosticDataLevel -Default
+	DiagTrackService -Enable
+
+	# Windows starts the Windows Insider Service and the Microsoft Account Sign-in Assistant itself when they are needed
+	Get-Service -Name wisvc, wlidsvc -ErrorAction Ignore | Where-Object -FilterScript {$_.StartType -eq "Disabled"} | Set-Service -StartupType Manual
+
+	# The scheduled tasks that get the settings of the program and of the features for the device
+	Get-ScheduledTask -TaskPath "\Microsoft\Windows\Flighting\*" -TaskName RefreshCache, GovernedFeatureUsageProcessing, ReconcileConfigs, ReconcileFeatures, SafeguardsReconciliation, UsageDataFlushing, UsageDataReceiver, UsageDataReporting -ErrorAction Ignore | Enable-ScheduledTask
+
+	# Reset the Windows Insider settings of the device, including the ones that hide the page or keep the device away from the servers of the program
+	# Windows creates them again when the page is opened and when the device joins the program
+	Stop-Service -Name wisvc -Force -ErrorAction Ignore
+	Remove-Item -Path HKLM:\SOFTWARE\Microsoft\WindowsSelfHost\Account -Recurse -Force -ErrorAction Ignore
+	Remove-Item -Path HKLM:\SOFTWARE\Microsoft\WindowsSelfHost\Applicability -Recurse -Force -ErrorAction Ignore
+	Remove-Item -Path HKLM:\SOFTWARE\Microsoft\WindowsSelfHost\Cache -Recurse -Force -ErrorAction Ignore
+	Remove-Item -Path HKLM:\SOFTWARE\Microsoft\WindowsSelfHost\ClientState -Recurse -Force -ErrorAction Ignore
+	Remove-Item -Path HKLM:\SOFTWARE\Microsoft\WindowsSelfHost\Restricted -Recurse -Force -ErrorAction Ignore
+	Remove-Item -Path HKLM:\SOFTWARE\Microsoft\WindowsSelfHost\ToastNotification -Recurse -Force -ErrorAction Ignore
+	Remove-Item -Path HKLM:\SOFTWARE\Microsoft\WindowsSelfHost\UI -Recurse -Force -ErrorAction Ignore
+
+	# Remove the channels of the program from Windows Update
+	Remove-Item -Path HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\SLS\Programs\WUMUDCat -Recurse -Force -ErrorAction Ignore
+	Remove-Item -Path HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\SLS\Programs\RingExternal -Recurse -Force -ErrorAction Ignore
+	Remove-Item -Path HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\SLS\Programs\RingPreview -Recurse -Force -ErrorAction Ignore
+	Remove-Item -Path HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\SLS\Programs\RingInsiderSlow -Recurse -Force -ErrorAction Ignore
+	Remove-Item -Path HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\SLS\Programs\RingInsiderFast -Recurse -Force -ErrorAction Ignore
+	Remove-ItemProperty -Path HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings -Name FlightSettingsMaxPauseDays -Force -ErrorAction Ignore
+}
+
+<#
+	.SYNOPSIS
+	Repair Windows Update
+
+	.EXAMPLE
+	Repair-WindowsUpdate
+
+	.NOTES
+	Use it if Windows doesn't find updates or cannot install them
+
+	.NOTES
+	Removes the policies that turn Windows Update off, send it to a server of an organization, pin the feature update version or put updates off, and lifts the pause of updates
+
+	.NOTES
+	Turns the update services and scheduled tasks back on, lets the update programs start, and comments out the hosts file lines for the Windows Update servers
+
+	.NOTES
+	Clears the update cache: the update history in Settings gets empty, and the downloaded updates are downloaded again
+
+	.NOTES
+	Restores the component store with DISM if Windows has marked it as damaged. It may take a long time
+
+	.NOTES
+	Machine-wide
+#>
+function Repair-WindowsUpdate
+{
+	# Remove the policies that turn Windows Update off
+	Remove-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate -Name DisableWindowsUpdateAccess, DoNotConnectToWindowsUpdateInternetLocations, SetDisableUXWUAccess -Force -ErrorAction Ignore
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate -Name DisableWindowsUpdateAccess
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate -Name DoNotConnectToWindowsUpdateInternetLocations
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate -Name SetDisableUXWUAccess
+	Remove-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU -Name NoAutoUpdate -Force -ErrorAction Ignore
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU -Name NoAutoUpdate
+	Remove-ItemProperty -Path HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer, HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer -Name NoWindowsUpdate -Force -ErrorAction Ignore
+	Remove-Policy -Scope Computer -Path SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer -Name NoWindowsUpdate
+	Remove-Policy -Scope User -Path Software\Microsoft\Windows\CurrentVersion\Policies\Explorer -Name NoWindowsUpdate
+	Remove-ItemProperty -Path HKCU:\Software\Policies\Microsoft\Windows\WindowsUpdate, HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\WindowsUpdate -Name DisableWindowsUpdateAccess -Force -ErrorAction Ignore
+	Remove-Policy -Scope User -Path Software\Policies\Microsoft\Windows\WindowsUpdate -Name DisableWindowsUpdateAccess
+	Remove-Policy -Scope User -Path Software\Microsoft\Windows\CurrentVersion\Policies\WindowsUpdate -Name DisableWindowsUpdateAccess
+
+	# Remove the policies that send Windows Update to a server of an organization
+	Remove-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate -Name WUServer, WUStatusServer, UpdateServiceUrlAlternate, SetPolicyDrivenUpdateSourceForFeatureUpdates, SetPolicyDrivenUpdateSourceForQualityUpdates, SetPolicyDrivenUpdateSourceForDriverUpdates, SetPolicyDrivenUpdateSourceForOtherUpdates -Force -ErrorAction Ignore
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate -Name WUServer
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate -Name WUStatusServer
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate -Name UpdateServiceUrlAlternate
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate -Name SetPolicyDrivenUpdateSourceForFeatureUpdates
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate -Name SetPolicyDrivenUpdateSourceForQualityUpdates
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate -Name SetPolicyDrivenUpdateSourceForDriverUpdates
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate -Name SetPolicyDrivenUpdateSourceForOtherUpdates
+	Remove-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU -Name UseWUServer, UseUpdateClassPolicySource -Force -ErrorAction Ignore
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU -Name UseWUServer
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU -Name UseUpdateClassPolicySource
+
+	# Remove the policies that pin the feature update version
+	Remove-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate -Name TargetReleaseVersion, TargetReleaseVersionInfo, ProductVersion -Force -ErrorAction Ignore
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate -Name TargetReleaseVersion
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate -Name TargetReleaseVersionInfo
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate -Name ProductVersion
+
+	# Remove the policies that put updates off
+	Remove-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate -Name DeferFeatureUpdates, DeferFeatureUpdatesPeriodInDays, DeferQualityUpdates, DeferQualityUpdatesPeriodInDays, PauseFeatureUpdatesStartTime, PauseQualityUpdatesStartTime -Force -ErrorAction Ignore
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate -Name DeferFeatureUpdates
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate -Name DeferFeatureUpdatesPeriodInDays
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate -Name DeferQualityUpdates
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate -Name DeferQualityUpdatesPeriodInDays
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate -Name PauseFeatureUpdatesStartTime
+	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate -Name PauseQualityUpdatesStartTime
+
+	# Lift the pause of updates, and remove the value that lets pause updates for years
+	Remove-ItemProperty -Path HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings -Name PauseUpdatesExpiryTime, PauseUpdatesStartTime, PauseFeatureUpdatesStartTime, PauseFeatureUpdatesEndTime, PauseQualityUpdatesStartTime, PauseQualityUpdatesEndTime, FlightSettingsMaxPauseDays -Force -ErrorAction Ignore
+
+	# What Windows itself remembers about a pause set by a policy. Windows creates the status values anew
+	Remove-ItemProperty -Path HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UpdatePolicy\Settings -Name PausedFeatureStatus, PausedQualityStatus, PausedFeatureDate, PausedQualityDate -Force -ErrorAction Ignore
+
+	# Set the disabled update services to their default startup types
+	Get-Service -Name wuauserv, BITS, TrustedInstaller, InstallService, wlidsvc -ErrorAction Ignore | Where-Object -FilterScript {$_.StartType -eq "Disabled"} | Set-Service -StartupType Manual
+	Get-Service -Name UsoSvc, CryptSvc -ErrorAction Ignore | Where-Object -FilterScript {$_.StartType -eq "Disabled"} | Set-Service -StartupType Automatic
+
+	# Windows doesn't let change the startup type of these services through the service manager, so it is written to the registry
+	if (Get-Service -Name DoSvc -ErrorAction Ignore | Where-Object -FilterScript {$_.StartType -eq "Disabled"})
+	{
+		New-ItemProperty -Path HKLM:\SYSTEM\CurrentControlSet\Services\DoSvc -Name Start -PropertyType DWord -Value 2 -Force
+	}
+	if (Get-Service -Name mpssvc -ErrorAction Ignore | Where-Object -FilterScript {$_.StartType -eq "Disabled"})
+	{
+		New-ItemProperty -Path HKLM:\SYSTEM\CurrentControlSet\Services\mpssvc -Name Start -PropertyType DWord -Value 2 -Force
+	}
+	if (Get-Service -Name WaaSMedicSvc -ErrorAction Ignore | Where-Object -FilterScript {$_.StartType -eq "Disabled"})
+	{
+		New-ItemProperty -Path HKLM:\SYSTEM\CurrentControlSet\Services\WaaSMedicSvc -Name Start -PropertyType DWord -Value 3 -Force
+	}
+	if (Get-Service -Name msiserver -ErrorAction Ignore | Where-Object -FilterScript {$_.StartType -eq "Disabled"})
+	{
+		New-ItemProperty -Path HKLM:\SYSTEM\CurrentControlSet\Services\msiserver -Name Start -PropertyType DWord -Value 3 -Force
+	}
+
+	# These services work all the time. Windows starts the others itself when they are needed
+	Start-Service -Name CryptSvc, UsoSvc, DoSvc -ErrorAction Ignore
+
+	# Turn the disabled scheduled tasks that look for updates and repair Windows Update back on
+	Get-ScheduledTask -TaskPath "\Microsoft\Windows\UpdateOrchestrator\" -TaskName "Schedule Scan", "Schedule Scan Static Task", USO_UxBroker, "UUS Failover Task", "Report policies" -ErrorAction Ignore | Where-Object -FilterScript {$_.State -eq "Disabled"} | Enable-ScheduledTask
+	Get-ScheduledTask -TaskPath "\Microsoft\Windows\WindowsUpdate\" -TaskName "Scheduled Start", "Refresh Group Policy Cache" -ErrorAction Ignore | Where-Object -FilterScript {$_.State -eq "Disabled"} | Enable-ScheduledTask
+	Get-ScheduledTask -TaskPath "\Microsoft\Windows\InstallService\" -TaskName ScanForUpdates, ScanForUpdatesAsUser, SmartRetry -ErrorAction Ignore | Where-Object -FilterScript {$_.State -eq "Disabled"} | Enable-ScheduledTask
+
+	# Let the programs of Windows Update and Windows Setup start: a debugger written for a program in the registry keeps it from starting
+	Remove-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\UsoClient.exe" -Name Debugger -Force -ErrorAction Ignore
+	Remove-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\MoUsoCoreWorker.exe" -Name Debugger -Force -ErrorAction Ignore
+	Remove-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\usocoreworker.exe" -Name Debugger -Force -ErrorAction Ignore
+	Remove-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\wuauclt.exe" -Name Debugger -Force -ErrorAction Ignore
+	Remove-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\SIHClient.exe" -Name Debugger -Force -ErrorAction Ignore
+	Remove-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\WaaSMedic.exe" -Name Debugger -Force -ErrorAction Ignore
+	Remove-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\WaaSMedicAgent.exe" -Name Debugger -Force -ErrorAction Ignore
+	Remove-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\MusNotification.exe" -Name Debugger -Force -ErrorAction Ignore
+	Remove-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\MusNotificationUx.exe" -Name Debugger -Force -ErrorAction Ignore
+	Remove-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\MusNotifyIcon.exe" -Name Debugger -Force -ErrorAction Ignore
+	Remove-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\TiWorker.exe" -Name Debugger -Force -ErrorAction Ignore
+	Remove-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\TrustedInstaller.exe" -Name Debugger -Force -ErrorAction Ignore
+	Remove-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\upfc.exe" -Name Debugger -Force -ErrorAction Ignore
+	Remove-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\InstallAgent.exe" -Name Debugger -Force -ErrorAction Ignore
+	Remove-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\remsh.exe" -Name Debugger -Force -ErrorAction Ignore
+	Remove-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\EOSNotify.exe" -Name Debugger -Force -ErrorAction Ignore
+	Remove-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\UpdateAssistant.exe" -Name Debugger -Force -ErrorAction Ignore
+	Remove-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\UpdateAssistantCheck.exe" -Name Debugger -Force -ErrorAction Ignore
+	Remove-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\Windows10Upgrade.exe" -Name Debugger -Force -ErrorAction Ignore
+	Remove-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\Windows10UpgraderApp.exe" -Name Debugger -Force -ErrorAction Ignore
+	Remove-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\WindowsUpdateBox.exe" -Name Debugger -Force -ErrorAction Ignore
+	Remove-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\SetupHost.exe" -Name Debugger -Force -ErrorAction Ignore
+	Remove-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\setupprep.exe" -Name Debugger -Force -ErrorAction Ignore
+
+	# Comment out the hosts file lines that give an address to a Windows Update server. Any other line is left alone
+	# The file is read and written byte for byte, so a comment in any encoding stays as it was
+	$HostsFile = "$env:SystemRoot\System32\drivers\etc\hosts"
+	if (Test-Path -Path $HostsFile)
+	{
+		$UpdateServers = "(^|\.)(windowsupdate\.com|update\.microsoft\.com|windowsupdate\.microsoft\.com|delivery\.mp\.microsoft\.com|do\.dsp\.mp\.microsoft\.com|emdl\.ws\.microsoft\.com|tsfe\.trafficshaping\.dsp\.mp\.microsoft\.com)$"
+		$Encoding = [System.Text.Encoding]::GetEncoding("ISO-8859-1")
+		$HostsContent = $Encoding.GetString([System.IO.File]::ReadAllBytes($HostsFile))
+		$CleanedContent = ($HostsContent -split "`n" | ForEach-Object -Process {
+			# A line is an address and the names it is given to. What stands after "#" is a comment
+			if ((($_ -split "#")[0].Trim() -split "\s+" | Select-Object -Skip 1) -match $UpdateServers)
+			{
+				"# $_"
+			}
+			else
+			{
+				$_
+			}
+		}) -join "`n"
+		if ($CleanedContent -cne $HostsContent)
+		{
+			# A tweaker can leave the file read-only
+			$IsReadOnly = (Get-Item -Path $HostsFile -Force).IsReadOnly
+			Set-ItemProperty -Path $HostsFile -Name IsReadOnly -Value $false
+			[System.IO.File]::WriteAllBytes($HostsFile, $Encoding.GetBytes($CleanedContent))
+			Set-ItemProperty -Path $HostsFile -Name IsReadOnly -Value $IsReadOnly
+		}
+	}
+
+	# Clear the update cache: Windows creates the update database and downloads the updates anew
+	# Windows starts its update services again when it likes, so they are stopped once more before another try
+	$Attempt = 0
+	do
+	{
+		$Attempt++
+
+		# The Update Orchestrator Service starts the other services, and it doesn't stop while it looks for updates
+		Stop-Service -Name UsoSvc -Force -NoWait -ErrorAction Ignore
+		Stop-Service -Name DoSvc, BITS, wuauserv -Force -ErrorAction Ignore
+
+		Remove-Item -Path $env:SystemRoot\SoftwareDistribution\Download, $env:SystemRoot\SoftwareDistribution\DataStore -Recurse -Force -ErrorAction Ignore
+	}
+	until (((Test-Path -Path $env:SystemRoot\SoftwareDistribution\Download, $env:SystemRoot\SoftwareDistribution\DataStore) -notcontains $true) -or ($Attempt -ge 3))
+
+	Start-Service -Name CryptSvc, UsoSvc, DoSvc -ErrorAction Ignore
+
+	# Restore the component store if Windows has marked it as damaged. DISM takes the files from Windows Update, and it may take a long time
+	if ("$((Repair-WindowsImage -Online -CheckHealth).ImageHealthState)" -eq "Repairable")
+	{
+		& "$env:SystemRoot\System32\Dism.exe" /Online /Cleanup-Image /RestoreHealth
+	}
+
+	# Check for updates
+	& "$env:SystemRoot\System32\UsoClient.exe" StartInteractiveScan
 }
 
 <#
@@ -10054,11 +10336,15 @@ function DNSoverHTTPS
 			# The DNS-over-HTTPS server isn't available, e.g. it was withdrawn from the user's country, so roll back to DNS servers that responded
 			& $ResetDNS
 
-			# Restore DNS servers that were set manually and their DNS-over-HTTPS settings if they responded. Otherwise, the default DNS servers remain
+			# Restore DNS servers that were set manually if they responded. Otherwise, the default DNS servers remain
 			if ($ManualDNSResponds)
 			{
 				$Adapter | Set-DnsClientServerAddress -ServerAddresses $ManualDNS
+			}
 
+			# Their DNS-over-HTTPS settings are restored with them. An adapter that had no DNS servers set manually gets its settings back too
+			if ($ManualDNSResponds -or (-not $ManualDNS))
+			{
 				foreach ($DoHSetting in $DoHSettings)
 				{
 					if (-not (Test-Path -Path $DoHSetting.Path))

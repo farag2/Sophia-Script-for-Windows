@@ -38,10 +38,10 @@ jobs:
           # Dependencies and archives
           . "Scripts\Building\Build.ps1"
 
-      - name: WinGet launcher
+      - name: WinGet SFX archive
         run: |
           # Sophia.Script.for.Windows.11.v*_WinGet.exe is attached to the release and downloaded by Scripts\WinGet\WinGet.ps1
-          . "Scripts\Building\WinGet_Launcher.ps1"
+          . "Scripts\Building\WinGet_SFX.ps1"
 
       - name: VirusTotal check
         env:

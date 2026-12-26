@@ -22,6 +22,7 @@ EnableSecureBoot                          = Secure Boot вимкнено. Уві
 WrongSophiaScriptVersion                  = Скрипт підтримує Windows 11 26H2 та новіші версії. Ви використовуєте {0} {1}. Запустіть версію скрипту, що відповідає вашій редакції Windows.
 UpdateWindowsTerminal                     = Версія Windows Terminal нижча за 1.24. Будь ласка, оновіть його в Microsoft Store і спробуйте заново.
 UpdateWindowsBuild                        = Скрипт підтримує Windows 11 26H2 {0}.{1} та новіші версії. Ви використовуєте {2} {3} {4}.{5}. Центр оновлення Windows відкрито: установіть оновлення, перезавантажте комп'ютер і запустіть скрипт заново.
+RepairWindowsUpdateRequest                = Якщо Windows не знаходить оновлення або не може їх установити, скрипт може полагодити оновлення Windows: прибрати те, що їм заважає, і очистити кеш оновлень. Полагодити оновлення Windows?
 AskQuestion                               = Якщо у вас виникнуть запитання, створіть issue на GitHub або зверніться до спільноти.
 CheckSophiaScriptPreset                   = Ви налаштували всі функції в пресет-файлі "{0}" перед запуском Sophia Script for Windows?
 ReinstallWindows                          = Скрипт не працює в пошкодженій Windows. Перевстановіть Windows з оригінального образу Microsoft і запустіть скрипт заново.

@@ -1,0 +1,16 @@
+;!@Install@!UTF-8!
+; Config for creating a 7-Zip SFX archive of Sophia Script for Windows 11 for WinGet
+; https://github.com/farag2/Sophia-Script-for-Windows
+; https://github.com/farag2/Sophia-Script-for-Windows/blob/main/Scripts/Building/WinGet_SFX.ps1
+; The archive is unpacked to a temp folder, and the folder is deleted after the RunProgram command completes
+
+; No GUI while expanding SFX archive
+Progress="no"
+
+; Don't look for the program to run in the temp folder
+Directory=""
+
+; Copy folder recursively to the desktop and open it. The actual desktop path is taken, even if the user moved the folder
+; "\\" means "\" in the value
+RunProgram="C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoProfile -WindowStyle Hidden -Command & {$Folder = [Environment]::GetFolderPath('Desktop') + '\\Sophia_Script_for_Windows_11_vSophiaScriptVersion'; New-Item -Path $Folder -ItemType Directory -Force; Copy-Item -Path * -Destination $Folder -Recurse -Force; Invoke-Item -Path $Folder}"
+;!@InstallEnd@!

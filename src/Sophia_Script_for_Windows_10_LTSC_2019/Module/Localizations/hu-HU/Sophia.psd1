@@ -18,6 +18,7 @@ SystemDriveProtectedUWF                   = Az egyesített írási szűrő (UWF)
 SystemDriveEncryptedBitLockerDisabled     = A rendszermeghajtó titkosítva van, bár a BitLocker ki van kapcsolva. Szeretné dekódolni a meghajtót? A dekódolás a háttérben fut, és a szkript bármelyik válasz esetén folytatódik.
 WrongSophiaScriptVersion                  = A szkript kizárólag a Windows 10 Enterprise LTSC 2019 verziót támogatja. Ön jelenleg a(z) {0} {1} rendszert használja. Futtassa a Windows-kiadásának megfelelő szkriptverziót.
 UpdateWindowsBuild                        = A szkript támogatja a Windows 10 Enterprise LTSC 2019 {0}.{1} és újabb verzióit. Ön jelenleg a {2} {3} {4}.{5} verziót használja. A Windows Update megnyílt: telepítse a frissítéseket, indítsa újra a számítógépet, majd futtassa újra a szkriptet.
+RepairWindowsUpdateRequest                = Ha a Windows nem talál frissítéseket, vagy nem tudja telepíteni őket, a szkript meg tudja javítani a Windows Update-et: eltávolítja, ami a frissítéseket akadályozza, és kiüríti a frissítési gyorsítótárat. Szeretné megjavítani a Windows Update-et?
 AskQuestion                               = Ha bármilyen kérdése van, nyisson egy issue-t a GitHubon, vagy forduljon a közösséghez.
 CheckSophiaScriptPreset                   = A "Sophia Script for Windows" futtatása előtt testreszabta-e a "{0}" beállítási fájl összes funkcióját?
 ReinstallWindows                          = A szkript sérült Windowson nem működik. Telepítse újra a Windowst eredeti Microsoft-lemezképből, majd futtassa újra a szkriptet.

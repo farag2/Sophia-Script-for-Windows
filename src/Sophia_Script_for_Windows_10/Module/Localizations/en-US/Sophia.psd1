@@ -19,6 +19,7 @@ SystemDriveProtectedUWF                   = The Unified Write Filter (UWF) prote
 SystemDriveEncryptedBitLockerDisabled     = The system drive is encrypted, although BitLocker is turned off. Do you want to decrypt your drive? The decryption runs in the background, and the script goes on whatever you answer.
 WrongSophiaScriptVersion                  = The script supports only Windows 10 22H2. You're using {0} {1}. Run the script version that matches your Windows edition.
 UpdateWindowsBuild                        = The script supports Windows 10 22H2 build {0}.{1} and higher. You're using {2} {3} {4}.{5}. Windows Update has been opened: install the updates, restart your PC, and run the script again.
+RepairWindowsUpdateRequest                = If Windows doesn't find updates or cannot install them, the script can repair Windows Update: it removes what keeps updates away and clears the update cache. Do you want to repair Windows Update?
 ESUProgramEnrollment                      = {0} has reached the end of support. Your PC may be vulnerable to malicious software, trojans, and zero-day exploits. Do you want to enroll in the Extended Security Updates (ESU) program to receive updates until {1}?
 AskQuestion                               = If you have a question, open an issue on GitHub or ask the community.
 CheckSophiaScriptPreset                   = Have you customized every function in the "{0}" preset file before running Sophia Script for Windows?

@@ -22,6 +22,7 @@ EnableSecureBoot                          = Opcja Secure Boot jest wyłączona. 
 WrongSophiaScriptVersion                  = Skrypt obsługuje system Windows 11 26H2 i nowsze wersje. Używasz systemu {0} {1}. Uruchom wersję skryptu odpowiadającą Twojej edycji systemu Windows.
 UpdateWindowsTerminal                     = Wersja Windows Terminal jest niższa niż 1.24. Zaktualizuj ją w Microsoft Store i spróbuj ponownie.
 UpdateWindowsBuild                        = Skrypt obsługuje system Windows 11 26H2 {0}.{1} i nowsze wersje. Używasz systemu {2} {3} {4}.{5}. Usługa Windows Update została otwarta: zainstaluj aktualizacje, uruchom ponownie komputer i uruchom skrypt ponownie.
+RepairWindowsUpdateRequest                = Jeśli system Windows nie znajduje aktualizacji lub nie może ich zainstalować, skrypt może naprawić usługę Windows Update: usuwa to, co blokuje aktualizacje, i czyści pamięć podręczną aktualizacji. Czy chcesz naprawić usługę Windows Update?
 AskQuestion                               = Jeśli masz jakieś pytanie, zgłoś issue na GitHubie lub zapytaj społeczność.
 CheckSophiaScriptPreset                   = Czy dostosowałeś wszystkie funkcje w pliku ustawień wstępnych "{0}" przed uruchomieniem Sophia Script for Windows?
 ReinstallWindows                          = Skrypt nie działa w uszkodzonym systemie Windows. Zainstaluj ponownie system Windows z oryginalnego obrazu firmy Microsoft, a następnie uruchom skrypt ponownie.

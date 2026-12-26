@@ -22,6 +22,7 @@ EnableSecureBoot                          = A Secure Boot ki van kapcsolva. Kapc
 WrongSophiaScriptVersion                  = A szkript a Windows 11 26H2 és újabb verziókat támogatja. Ön jelenleg a(z) {0} {1} rendszert használja. Futtassa a Windows-kiadásának megfelelő szkriptverziót.
 UpdateWindowsTerminal                     = A Windows Terminal verziója alacsonyabb, mint 1.24. Kérjük, frissítse azt a Microsoft Store-ban, és próbálja meg újra.
 UpdateWindowsBuild                        = A szkript támogatja a Windows 11 26H2 {0}.{1} és újabb verzióit. Ön jelenleg a {2} {3} {4}.{5} verziót használja. A Windows Update megnyílt: telepítse a frissítéseket, indítsa újra a számítógépet, majd futtassa újra a szkriptet.
+RepairWindowsUpdateRequest                = Ha a Windows nem talál frissítéseket, vagy nem tudja telepíteni őket, a szkript meg tudja javítani a Windows Update-et: eltávolítja, ami a frissítéseket akadályozza, és kiüríti a frissítési gyorsítótárat. Szeretné megjavítani a Windows Update-et?
 AskQuestion                               = Ha bármilyen kérdése van, nyisson egy issue-t a GitHubon, vagy forduljon a közösséghez.
 CheckSophiaScriptPreset                   = A "Sophia Script for Windows" futtatása előtt testreszabta-e a "{0}" beállítási fájl összes funkcióját?
 ReinstallWindows                          = A szkript sérült Windowson nem működik. Telepítse újra a Windowst eredeti Microsoft-lemezképből, majd futtassa újra a szkriptet.

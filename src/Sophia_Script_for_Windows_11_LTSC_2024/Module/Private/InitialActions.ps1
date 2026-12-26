@@ -488,6 +488,40 @@ function InitialActions
 		# Open the "Windows Update" page
 		Start-Process -FilePath "ms-settings:windowsupdate"
 
+		# If Windows doesn't find updates or cannot install them, Windows Update can be repaired
+		Write-Information -MessageData "" -InformationAction Continue
+		Write-Verbose -Message $Localization.RepairWindowsUpdateRequest -Verbose
+
+		do
+		{
+			$Choice = Show-Menu -Menu @($Yes, $No) -Default 2
+
+			switch ($Choice)
+			{
+				$Yes
+				{
+					# The policies are read from Registry.pol when the first of them is removed
+					$Global:RegistryPolicies = $null
+
+					Repair-WindowsUpdate
+
+					# The script stops here, so the removed policies are written to Registry.pol the way PostActions does it
+					if ($Global:RegistryPolicies -and ($Global:RegistryPolicies.Count -gt 0))
+					{
+						$MachineChanged = [WinAPI.RegistryPolicy]::Write("$env:SystemRoot\System32\GroupPolicy\Machine\Registry.pol", $Global:RegistryPolicies.Computer)
+						$UserChanged    = [WinAPI.RegistryPolicy]::Write("$env:SystemRoot\System32\GroupPolicy\User\Registry.pol", $Global:RegistryPolicies.User)
+						if ($MachineChanged -or $UserChanged)
+						{
+							[WinAPI.RegistryPolicy]::UpdateGptIni("$env:SystemRoot\System32\GroupPolicy\gpt.ini", $MachineChanged, $UserChanged)
+						}
+					}
+				}
+				$No {}
+				$KeyboardArrows {}
+			}
+		}
+		until ($Choice -ne $KeyboardArrows)
+
 		exit
 	}
 

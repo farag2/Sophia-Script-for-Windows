@@ -50,8 +50,8 @@ $Version = (Invoke-RestMethod @Parameters).Sophia_Script_Windows_11
 Add-Content -Path $env:GITHUB_ENV -Value "LatestRelease=$Version"
 
 # Get archive hash
-# The WinGet launcher is attached to the release
-# https://github.com/farag2/Sophia-Script-for-Windows/blob/main/Scripts/Building/WinGet_Launcher.ps1
+# The WinGet SFX archive is attached to the release
+# https://github.com/farag2/Sophia-Script-for-Windows/blob/main/Scripts/Building/WinGet_SFX.ps1
 $Parameters = @{
 	Uri             = "https://github.com/farag2/Sophia-Script-for-Windows/releases/download/$($Version)/Sophia.Script.for.Windows.11.v$($Version)_WinGet.exe"
 	UseBasicParsing = $true

@@ -530,6 +530,10 @@ ActiveHours -Automatically
 # Вручную изменять период активности для этого устройства (значение по умолчанию)
 # ActiveHours -Manually
 
+# Repair Windows Update if Windows doesn't find updates or cannot install them: remove the policies and the pause that keep updates away, turn the update services and tasks back on, clear the update cache, and restore the component store if it is damaged
+# Починить обновления Windows, если Windows не находит обновления или не может их установить: удалить мешающие политики и приостановку, включить службы и задания обновления, очистить кэш обновлений и восстановить хранилище компонентов, если оно повреждено
+# Repair-WindowsUpdate
+
 # Disable hibernation. Not recommended for laptops
 # Отключить режим гибернации. Не рекомендуется для ноутбуков
 Hibernation -Disable
