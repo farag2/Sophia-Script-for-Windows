@@ -320,7 +320,7 @@ $Desktop = [System.Environment]::GetFolderPath('Desktop')
 winget install --id TeamSophia.SophiaScript --location $Desktop --accept-source-agreements --force
 
 # Розпакувати Sophia Script for Windows на робочий стіл
-& "$Desktop\sophiascript.exe"
+& "$Desktop\sophiascript.exe"; Start-Sleep -Seconds 3; Remove-Item -Path "$Desktop\sophiascript.exe" -Force
 ```
 
 ```powershell

@@ -884,6 +884,68 @@ namespace WinAPI
 			}
 		}
 	}
+
+	// Ask Windows whether the PC is a Copilot+ PC, the way Click to Do asks it: with the internal class WindowsUdk.System.Profile.HardwareRequirements
+	public class HardwareRequirements
+	{
+		[DllImport("combase.dll", CharSet = CharSet.Unicode)]
+		private static extern int WindowsCreateString(string sourceString, int length, out IntPtr classId);
+
+		[DllImport("combase.dll")]
+		private static extern int WindowsDeleteString(IntPtr classId);
+
+		[DllImport("combase.dll")]
+		private static extern int RoGetActivationFactory(IntPtr classId, ref Guid interfaceId, out IntPtr factory);
+
+		[UnmanagedFunctionPointer(CallingConvention.StdCall)]
+		private delegate int MeetsRequirement(IntPtr factory, int requirement, out byte result);
+
+		// Returns null if Windows gives no answer
+		public static bool? IsCopilotPlusPC()
+		{
+			string className = "WindowsUdk.System.Profile.HardwareRequirements";
+			// IHardwareRequirementsStatics
+			Guid statics = new Guid("AA0872BC-BBF2-538F-9629-93A4CE6CAE21");
+			IntPtr classId;
+			IntPtr factory;
+
+			if (WindowsCreateString(className, className.Length, out classId) != 0)
+			{
+				return null;
+			}
+
+			try
+			{
+				if (RoGetActivationFactory(classId, ref statics, out factory) != 0)
+				{
+					return null;
+				}
+
+				try
+				{
+					// MeetsRequirement follows the six methods of IInspectable. 0 is HardwareRequirement.A9Capable, the requirement of Recall and Click to Do
+					IntPtr method = Marshal.ReadIntPtr(Marshal.ReadIntPtr(factory), 6 * IntPtr.Size);
+					MeetsRequirement meetsRequirement = (MeetsRequirement)Marshal.GetDelegateForFunctionPointer(method, typeof(MeetsRequirement));
+					byte result;
+
+					if (meetsRequirement(factory, 0, out result) != 0)
+					{
+						return null;
+					}
+
+					return result != 0;
+				}
+				finally
+				{
+					Marshal.Release(factory);
+				}
+			}
+			finally
+			{
+				WindowsDeleteString(classId);
+			}
+		}
+	}
 }
 "@
 	}

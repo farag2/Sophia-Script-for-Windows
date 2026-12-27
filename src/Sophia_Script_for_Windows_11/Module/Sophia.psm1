@@ -5786,6 +5786,23 @@ function WindowsLatestUpdate
 #>
 function Repair-WindowsInsider
 {
+	# The function sets diagnostic data to optional and turns on the "Connected User Experiences and Telemetry" service: tell if that changes what other functions have set
+	$ChangedFunctions = @()
+	if ([Microsoft.Win32.Registry]::GetValue("HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection", "MaxTelemetryAllowed", $null) -eq 1)
+	{
+		$ChangedFunctions += "DiagnosticDataLevel"
+	}
+	if ((Get-Service -Name DiagTrack -ErrorAction Ignore).StartType -eq "Disabled")
+	{
+		$ChangedFunctions += "DiagTrackService"
+	}
+	if ($ChangedFunctions)
+	{
+		Write-Information -MessageData "" -InformationAction Continue
+		Write-Verbose -Message ($Localization.LinkedFunctionsChanged -f $MyInvocation.Line.Trim(), ($ChangedFunctions -join ", ")) -Verbose
+		Write-Error -Message ($Localization.LinkedFunctionsChanged -f $MyInvocation.Line.Trim(), ($ChangedFunctions -join ", ")) -ErrorAction SilentlyContinue
+	}
+
 	# Remove the policies that turn preview builds off
 	Remove-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Windows\PreviewBuilds -Name AllowBuildPreview, EnableConfigFlighting, EnableExperimentation -Force -ErrorAction Ignore
 	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\PreviewBuilds -Name AllowBuildPreview
@@ -8096,7 +8113,7 @@ function RegistryBackup
 	WindowsAI -Enable
 
 	.NOTES
-	Click to Do needs a built-in AI accelerator (NPU)
+	Click to Do needs a Copilot+ PC
 
 	.NOTES
 	Paint: Image Creator, Cocreator and generative fill are turned off. Microsoft gives no policy for generative erase and background removal, so they and the Copilot button stay
@@ -8140,9 +8157,15 @@ function WindowsAI
 	Remove-Policy -Scope User -Path Software\Policies\Microsoft\Windows\WindowsAI -Name DisableAIDataAnalysis
 	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsAI -Name AllowRecallEnablement
 
-	# Click to Do needs a built-in AI accelerator (NPU), that Copilot+ PCs have
-	$NPUExists = [bool](Get-CimInstance -Namespace root/CIMV2 -ClassName Win32_PnPEntity | Where-Object -FilterScript {($null -ne $_.ClassGuid) -and ($_.PNPClass -eq "ComputeAccelerator")})
-	if (-not $NPUExists)
+	# Click to Do needs a Copilot+ PC: on another PC it does not open, even if the PC has a built-in AI accelerator (NPU)
+	# Windows is asked the way Click to Do asks it. If Windows gives no answer, a built-in AI accelerator is looked for
+	$CopilotPlusPC = [WinAPI.HardwareRequirements]::IsCopilotPlusPC()
+	if ($null -eq $CopilotPlusPC)
+	{
+		$CopilotPlusPC = [bool](Get-CimInstance -Namespace root/CIMV2 -ClassName Win32_PnPEntity | Where-Object -FilterScript {($null -ne $_.ClassGuid) -and ($_.PNPClass -eq "ComputeAccelerator")})
+	}
+
+	if (-not $CopilotPlusPC)
 	{
 		Write-Information -MessageData "" -InformationAction Continue
 		Write-Verbose -Message $Localization.PCNPUSupport -Verbose
@@ -8161,7 +8184,7 @@ function WindowsAI
 			Disable-WindowsOptionalFeature -Online -FeatureName Recall -NoRestart -Verbose
 
 			# Click to Do: actions on what is on the screen, offered by Win+Click or Win+Q
-			if ($NPUExists)
+			if ($CopilotPlusPC)
 			{
 				if (-not (Test-Path -Path HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsAI))
 				{
@@ -8268,7 +8291,7 @@ function WindowsAI
 			# Enable Recall
 			Enable-WindowsOptionalFeature -Online -FeatureName Recall -All -NoRestart -Verbose
 
-			# Click to Do. Its policies are removed on any PC, so a value left from a PC with an NPU does not stay
+			# Click to Do. Its policies are removed on any PC, so a value left from a Copilot+ PC does not stay
 			Remove-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsAI, HKCU:\Software\Policies\Microsoft\Windows\WindowsAI -Name DisableClickToDo -Force -ErrorAction Ignore
 			Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\WindowsAI -Name DisableClickToDo
 			Remove-Policy -Scope User -Path Software\Policies\Microsoft\Windows\WindowsAI -Name DisableClickToDo

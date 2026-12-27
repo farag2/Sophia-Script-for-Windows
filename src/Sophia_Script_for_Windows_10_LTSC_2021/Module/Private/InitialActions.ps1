@@ -521,8 +521,8 @@ function InitialActions
 		exit
 	}
 
-	# Offer ESU if the latest Windows 10 Enterprise LTSC 2021 build is installed after the end of support
-	# Support ends on January 12, 2027: the lifecycle page ends it on January 13, 2027 at 06:59:59 PT (14:59:59 UTC)
+	# Offer ESU if the latest Windows 10 Enterprise LTSC 2021 build is installed: a PC with an ESU update has a newer one
+	# Support ends on January 12, 2027. The date isn't checked: the notice is shown beforehand
 	# ESU runs until January 8, 2030 and is sold via Volume Licensing or CSP. It is a separate offer: the Windows 10 ESU program does not cover LTSC
 	# Only Enterprise LTSC 2021 (EnterpriseS) and Enterprise N LTSC 2021 (EnterpriseSN) get the notice
 	# Windows 10 IoT Enterprise LTSC 2021 (IoTEnterpriseS, IoTEnterpriseSK) is supported until January 13, 2032 and is not covered by this ESU offer, so it is skipped
@@ -530,7 +530,6 @@ function InitialActions
 	# https://techcommunity.microsoft.com/blog/windows-itpro-blog/plan-for-windows-10-enterprise-ltsc-2021-end-of-support/4539866
 	if (
 		($CurrentVersion.EditionID -in @("EnterpriseS", "EnterpriseSN")) -and
-		([datetime]::UtcNow -ge (New-Object -TypeName DateTime -ArgumentList 2027, 1, 13, 15, 0, 0)) -and
 		($UBR -eq $LatestSupportedMinorBuild)
 	)
 	{

@@ -11,7 +11,6 @@ Progress="no"
 Directory=""
 
 ; Copy folder recursively to the desktop and open it. The actual desktop path is taken, even if the user moved the folder
-; Then delete the SFX archive itself: it's the parent process of PowerShell, and it's deleted after it exits
 ; "\\" means "\" in the value
-RunProgram="C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoProfile -WindowStyle Hidden -Command & {$Folder = [Environment]::GetFolderPath('Desktop') + '\\Sophia_Script_for_Windows_11_vSophiaScriptVersion'; New-Item -Path $Folder -ItemType Directory -Force; Copy-Item -Path * -Destination $Folder -Recurse -Force; Invoke-Item -Path $Folder; $SFX = Get-Process -Id (Get-CimInstance -ClassName Win32_Process -Filter ProcessId=$PID).ParentProcessId; $env:SFX = $SFX.Path; Start-Process -FilePath powershell.exe -ArgumentList ('-NoProfile -Command Wait-Process -Id ' + $SFX.Id + '; Remove-Item -LiteralPath $env:SFX -Force') -WorkingDirectory $Folder -WindowStyle Hidden}"
+RunProgram="C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoProfile -WindowStyle Hidden -Command & {$Folder = [Environment]::GetFolderPath('Desktop') + '\\Sophia_Script_for_Windows_11_vSophiaScriptVersion'; New-Item -Path $Folder -ItemType Directory -Force; Copy-Item -Path * -Destination $Folder -Recurse -Force; Invoke-Item -Path $Folder}"
 ;!@InstallEnd@!

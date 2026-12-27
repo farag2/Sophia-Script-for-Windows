@@ -5932,6 +5932,23 @@ function WindowsLatestUpdate
 #>
 function Repair-WindowsInsider
 {
+	# The function sets diagnostic data to optional and turns on the "Connected User Experiences and Telemetry" service: tell if that changes what other functions have set
+	$ChangedFunctions = @()
+	if ([Microsoft.Win32.Registry]::GetValue("HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection", "MaxTelemetryAllowed", $null) -eq 1)
+	{
+		$ChangedFunctions += "DiagnosticDataLevel"
+	}
+	if ((Get-Service -Name DiagTrack -ErrorAction Ignore).StartType -eq "Disabled")
+	{
+		$ChangedFunctions += "DiagTrackService"
+	}
+	if ($ChangedFunctions)
+	{
+		Write-Information -MessageData "" -InformationAction Continue
+		Write-Verbose -Message ($Localization.LinkedFunctionsChanged -f $MyInvocation.Line.Trim(), ($ChangedFunctions -join ", ")) -Verbose
+		Write-Error -Message ($Localization.LinkedFunctionsChanged -f $MyInvocation.Line.Trim(), ($ChangedFunctions -join ", ")) -ErrorAction SilentlyContinue
+	}
+
 	# Remove the policies that turn preview builds off
 	Remove-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Windows\PreviewBuilds -Name AllowBuildPreview, EnableConfigFlighting, EnableExperimentation -Force -ErrorAction Ignore
 	Remove-Policy -Scope Computer -Path SOFTWARE\Policies\Microsoft\Windows\PreviewBuilds -Name AllowBuildPreview
