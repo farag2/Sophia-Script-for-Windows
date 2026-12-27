@@ -1,6 +1,6 @@
 # Build Sophia.Script.for.Windows.11.v*_WinGet.exe for WinGet
 # The EXE is a 7-Zip SFX archive of the src\Sophia_Script_for_Windows_11 folder: the 7-Zip SFX module for installers, the config, and the 7z archive in one file
-# It extracts the archive to the desktop and opens the extracted folder: Scripts\Building\Launcher\WinGet_SFX_config.txt
+# It extracts the archive to the desktop, opens the extracted folder, and deletes itself: Scripts\Building\Launcher\WinGet_SFX_config.txt
 # 7-Zip and Windows SDK are preinstalled on GitHub runners
 
 Write-Verbose -Message "Building WinGet SFX archive" -Verbose

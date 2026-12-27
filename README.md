@@ -315,10 +315,12 @@ choco uninstall sophia --force --yes
 Download the latest `Sophia Script for Windows` version for Windows 11 and PowerShell 5.1 (`sophiascript.exe`) and extract it to the desktop.
 
 ```powershell
+# Run in PowerShell without administrator rights: WinGet refuses to install the package from an elevated console
 $Desktop = [System.Environment]::GetFolderPath('Desktop')
 winget install --id TeamSophia.SophiaScript --location $Desktop --accept-source-agreements --force
 
-& "$Desktop\sophiascript.exe"; Start-Sleep -Seconds 3; Remove-Item -Path "$Desktop\sophiascript.exe" -Force
+# Extract Sophia Script for Windows to the desktop
+& "$Desktop\sophiascript.exe"
 ```
 
 ```powershell
