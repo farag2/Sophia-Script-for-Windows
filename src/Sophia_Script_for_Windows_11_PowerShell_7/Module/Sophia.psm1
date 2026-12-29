@@ -4067,7 +4067,8 @@ function OneDrive
 		"Uninstall"
 		{
 			# Get OneDrive's uninstall string
-			$UninstallString = ([xml](Get-Package -Name "Microsoft OneDrive" -ProviderName Programs -ErrorAction Ignore).SwidTagText).SoftwareIdentity.Meta.UninstallString
+			# There are two records if OneDrive is installed both for the current user and for all users
+			$UninstallString = ([xml](Get-Package -Name "Microsoft OneDrive" -ProviderName Programs -ErrorAction Ignore | Select-Object -First 1).SwidTagText).SoftwareIdentity.Meta.UninstallString
 			if (-not $UninstallString)
 			{
 				Write-Information -MessageData "" -InformationAction Continue
