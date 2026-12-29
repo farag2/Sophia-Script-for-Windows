@@ -239,7 +239,7 @@ function InitialActions
 	}
 
 	# Import PowerShell 5.1 modules
-	try ###
+	try
 	{
 		Import-Module -Name Microsoft.PowerShell.Management, PackageManagement, Appx, DISM -UseWindowsPowerShell -Force -WarningAction SilentlyContinue -ErrorAction Stop
 	}
