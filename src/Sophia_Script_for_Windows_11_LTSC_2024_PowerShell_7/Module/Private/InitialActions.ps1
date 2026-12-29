@@ -392,6 +392,63 @@ function InitialActions
 	}
 	#endregion Defender checks
 
+	# Secure Boot and its certificates exist only on UEFI. A computer that boots in Legacy BIOS mode is only warned, and nothing is changed there
+	# The check goes before the ones that ask to restart: a PC with a converted drive doesn't start after a restart until CSM is turned off
+	if ($env:firmware_type -eq "Legacy")
+	{
+		# The drive may be already converted to GPT, while CSM isn't turned off yet
+		# The boot loader can be on another drive that is still MBR: Windows starts from there, and nothing has been converted
+		$Disks = Get-Disk -ErrorAction Ignore
+		$SystemDriveGPT = ($Disks | Where-Object -FilterScript {$_.IsBoot -and ($_.PartitionStyle -eq "GPT")}) -and (-not ($Disks | Where-Object -FilterScript {$_.IsSystem -and ($_.PartitionStyle -eq "MBR")}))
+
+		# Read from the SMBIOS tables whether the motherboard supports UEFI. It stays $null if the motherboard doesn't tell it
+		# https://www.dmtf.org/standards/smbios
+		$UEFISupported = $null
+		[byte[]]$SMBIOS = (Get-CimInstance -Namespace root/WMI -ClassName MSSmBios_RawSMBiosTables -ErrorAction Ignore | Select-Object -First 1).SMBiosData
+		$Offset = 0
+		# Every structure starts with its type and its length. Type 127 closes the tables
+		while ((($Offset + 4) -le $SMBIOS.Count) -and ($SMBIOS[$Offset] -ne 127) -and ($SMBIOS[$Offset + 1] -ge 4))
+		{
+			# Type 0 is "BIOS Information". Bit 3 of the byte 0x13 is "UEFI Specification is supported"
+			if ($SMBIOS[$Offset] -eq 0)
+			{
+				if (($SMBIOS[$Offset + 1] -gt 0x13) -and (($Offset + 0x13) -lt $SMBIOS.Count))
+				{
+					$UEFISupported = ($SMBIOS[$Offset + 0x13] -band 8) -ne 0
+				}
+
+				break
+			}
+
+			# The strings of a structure go after it and end with two zeros
+			$Offset += $SMBIOS[$Offset + 1]
+			while ((($Offset + 1) -lt $SMBIOS.Count) -and (($SMBIOS[$Offset] -ne 0) -or ($SMBIOS[$Offset + 1] -ne 0)))
+			{
+				$Offset++
+			}
+			$Offset += 2
+		}
+
+		Write-Information -MessageData "" -InformationAction Continue
+		if ($SystemDriveGPT)
+		{
+			Write-Warning -Message $Localization.LegacyBootConverted
+			Write-Error -Message $Localization.LegacyBootConverted -ErrorAction SilentlyContinue
+		}
+		elseif ($UEFISupported -eq $false)
+		{
+			Write-Warning -Message $Localization.LegacyBootWithoutUEFI
+			Write-Error -Message $Localization.LegacyBootWithoutUEFI -ErrorAction SilentlyContinue
+		}
+		else
+		{
+			Write-Warning -Message $Localization.LegacyBoot
+			Write-Error -Message $Localization.LegacyBoot -ErrorAction SilentlyContinue
+			Write-Verbose -Message "https://learn.microsoft.com/windows/deployment/mbr-to-gpt" -Verbose
+			Write-Error -Message "https://learn.microsoft.com/windows/deployment/mbr-to-gpt" -ErrorAction SilentlyContinue
+		}
+	}
+
 	# Check for a pending reboot. Windows Update and component servicing are checked apart to name the reason
 	# Windows Update installed updates that need a restart
 	$UpdatesPending = [Array]::Exists(@(
@@ -656,16 +713,8 @@ function InitialActions
 		until ($Choice -ne $KeyboardArrows)
 	}
 
-	# Secure Boot and its certificates exist only on UEFI. A computer that boots in Legacy BIOS mode is only warned
-	if ($env:firmware_type -eq "Legacy")
-	{
-		Write-Information -MessageData "" -InformationAction Continue
-		Write-Warning -Message $Localization.LegacyBoot
-		Write-Error -Message $Localization.LegacyBoot -ErrorAction SilentlyContinue
-		Write-Verbose -Message "https://learn.microsoft.com/windows/deployment/mbr-to-gpt" -Verbose
-		Write-Error -Message "https://learn.microsoft.com/windows/deployment/mbr-to-gpt" -ErrorAction SilentlyContinue
-	}
-	else
+	# Secure Boot and its certificates exist only on UEFI. Legacy BIOS mode has been already checked above
+	if ($env:firmware_type -ne "Legacy")
 	{
 		# Check whether Secure Boot is enabled and UEFI has the latest certificates installed
 		try
