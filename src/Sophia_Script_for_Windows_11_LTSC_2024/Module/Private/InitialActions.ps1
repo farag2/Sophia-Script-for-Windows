@@ -641,8 +641,16 @@ function InitialActions
 		until ($Choice -ne $KeyboardArrows)
 	}
 
-	# Secure Boot and its certificates exist only on UEFI. A computer that boots in Legacy BIOS mode has nothing to check
-	if ($env:firmware_type -eq "UEFI")
+	# Secure Boot and its certificates exist only on UEFI. A computer that boots in Legacy BIOS mode is only warned
+	if ($env:firmware_type -eq "Legacy")
+	{
+		Write-Information -MessageData "" -InformationAction Continue
+		Write-Warning -Message $Localization.LegacyBoot
+		Write-Error -Message $Localization.LegacyBoot -ErrorAction SilentlyContinue
+		Write-Verbose -Message "https://learn.microsoft.com/windows/deployment/mbr-to-gpt" -Verbose
+		Write-Error -Message "https://learn.microsoft.com/windows/deployment/mbr-to-gpt" -ErrorAction SilentlyContinue
+	}
+	else
 	{
 		# Check whether Secure Boot is enabled and UEFI has the latest certificates installed
 		try

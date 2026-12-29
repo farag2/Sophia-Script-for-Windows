@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * `TaskbarWidgets` now reports if the value wasn't written
 * A system drive with suspended BitLocker protection is no longer offered to be decrypted
 * Added a check for the Unified Write Filter (UWF): if it protects the system drive, the script warns that Windows drops all changes after a restart
+* If Windows 11 starts in Legacy BIOS mode, the script now warns that Secure Boot can't work and that the system drive has to be converted to GPT before CSM is turned off
 * `OneDrive -Install` in the PowerShell 7 editions no longer stops the script if the hash of the downloaded installer differs from the one in the feed
 * `Install-VCRedist` and `Install-DotNetRuntimes` run the downloaded installer only if it has a valid Microsoft signature: an interrupted download could leave a part of the file without any error
 * `Cursors` no longer sets the cursors if the downloaded archive couldn't be extracted
