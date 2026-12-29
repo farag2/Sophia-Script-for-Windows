@@ -20,10 +20,10 @@
 	.\Sophia.ps1
 
 	.EXAMPLE Download and expand the latest Sophia Script archive (without running it) for the Windows and PowerShell versions it is run on
-	iwr script.sophia.team -useb | iex
+	iwr https://script.sophia.team -useb | iex
 
 	.EXAMPLE Download and expand the latest Sophia Script archive (without running it) from the latest commit for the Windows and PowerShell versions it is run on
-	iwr sl.sophia.team -useb | iex
+	iwr https://sl.sophia.team -useb | iex
 
 	.NOTES
 	Supports Windows 10 22H2 x64 Home/Pro/Enterprise

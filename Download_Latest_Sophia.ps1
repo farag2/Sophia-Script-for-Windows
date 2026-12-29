@@ -6,7 +6,7 @@
 	For example, if you start script on Windows 11 via PowerShell 5.1 you will start downloading Sophia Script for Windows 11 PowerShell 5.1
 
 	.EXAMPLE
-	iwr sl.sophia.team -useb | iex
+	iwr https://sl.sophia.team -useb | iex
 #>
 
 Clear-Host

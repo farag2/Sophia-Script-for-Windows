@@ -282,13 +282,13 @@ href="https://trendshift.io/repositories/17603"><img src="https://trendshift.io/
 Download the latest `Sophia Script for Windows` version for your Windows and PowerShell versions and extract it to the Downloads folder.
 
 ```powershell
-iwr script.sophia.team -useb | iex
+iwr https://script.sophia.team -useb | iex
 ```
 
 Download the `Sophia Script for Windows` version from the latest [commit](https://github.com/farag2/Sophia-Script-for-Windows/commits/main/) for your Windows and PowerShell versions and extract it to the Downloads folder.
 
 ```powershell
-iwr sl.sophia.team -useb | iex
+iwr https://sl.sophia.team -useb | iex
 ```
 
 ### Chocolatey
