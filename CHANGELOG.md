@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * `OneDrive -Uninstall` keeps the OneDrive folder if it contains hidden files of the user
 * `OpenWindowsTerminalAdminContext` fixed for `settings.json` that has no default profile settings or wasn't created in time
 * `StartRecommendedSection -Show` now tells that it changed the `MostUsedStartApps` setting
-* `ScheduledTasks -Enable` no longer offers `MapsUpdateTask`, which is disabled in Windows 11 by default
+* `ScheduledTasks` no longer offers `MapsUpdateTask` in Windows 11: this task is disabled there by default
 * `TaskbarWidgets` now reports if the value wasn't written
 * A system drive with suspended BitLocker protection is no longer offered to be decrypted
 * Added a check for the Unified Write Filter (UWF): if it protects the system drive, the script warns that Windows drops all changes after a restart

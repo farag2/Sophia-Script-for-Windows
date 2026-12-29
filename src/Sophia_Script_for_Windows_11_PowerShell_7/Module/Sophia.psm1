@@ -598,19 +598,14 @@ function ScheduledTasks
 		"Microsoft-Windows-DiskDiagnosticDataCollector",
 
 		# This task shows various Map related toasts
-		"MapsToastTask",
-
-		# This task checks for updates to maps which you have downloaded for offline use
-		# Disabling this task will prevent Windows from notifying you of updated maps
-		"MapsUpdateTask"
+		"MapsToastTask"
 	)
 
 	switch ($PSCmdlet.ParameterSetName)
 	{
 		"Enable"
 		{
-			# Windows ships the MapsUpdateTask task disabled, so it is not offered to be enabled
-			$ScheduledTasks = @(Get-ScheduledTask -TaskName $CheckedScheduledTasks -ErrorAction Ignore | Where-Object -FilterScript {($_.State -eq "Disabled") -and ($_.TaskName -ne "MapsUpdateTask")} | Sort-Object -Property TaskName)
+			$ScheduledTasks = @(Get-ScheduledTask -TaskName $CheckedScheduledTasks -ErrorAction Ignore | Where-Object -FilterScript {$_.State -eq "Disabled"} | Sort-Object -Property TaskName)
 			$ButtonText = $Localization.Enable
 		}
 		"Disable"
